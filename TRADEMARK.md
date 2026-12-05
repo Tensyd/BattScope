@@ -25,4 +25,4 @@ If you fork or redistribute a modified version of the source code under GPL-3.0,
 
 ## Commercial / Dual Licensing
 
-Because the project copyright is held by `s0ng1v`, commercial or non-GPL licensing inquiries may be directed to the author via GitHub (`https://github.com/s0ng1v/BattScope`).
+Because the project copyright is held by `s0ng1v`, commercial or non-GPL licensing inquiries may be directed to the author via GitHub (`https://github.com/s0ng1v/Octans`).

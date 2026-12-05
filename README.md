@@ -17,16 +17,12 @@
   ·
   <a href="README_EN.md">English</a>
   ·
-  <a href="https://atomgit.com/gcw_dkdsv0bD/BattScope/releases/download/v1.2.34/BattScope-Setup-v1.2.34.exe"><b>国内高速下载</b></a>
-  ·
-  <a href="https://github.com/s0ng1v/BattScope/releases/latest"><b>GitHub Releases</b></a>
+  <a href="https://github.com/Tensyd/BattScope/releases/latest"><b>GitHub Releases</b></a>
   ·
   <a href="#支持的品牌与外设">支持外设</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/s0ng1v/BattScope/releases/download/v1.2.34/BattScope-Setup-v1.2.34.exe"><img alt="Download v1.2.34" src="https://img.shields.io/badge/download-v1.2.34-E05D44"></a>
-  <a href="https://github.com/s0ng1v/BattScope/releases"><img alt="Total Downloads" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/s0ng1v/BattScope/badges/downloads-en.json"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
   <img alt="Idle CPU 0%" src="https://img.shields.io/badge/CPU-0%25-44CC11">
@@ -55,8 +51,7 @@
 
 | 下载通道 | 说明 | 地址 |
 |---|---|---|
-| **国内高速下载（推荐）** | AtomGit 官方 CDN 免登录直下，国内网络流畅 | [直接下载 BattScope-Setup-v1.2.34.exe](https://atomgit.com/gcw_dkdsv0bD/BattScope/releases/download/v1.2.34/BattScope-Setup-v1.2.34.exe) · [全部版本](https://atomgit.com/gcw_dkdsv0bD/BattScope/releases) |
-| **GitHub 官方发布** | 全球主发布页与完整版本归档 | [直接下载 BattScope-Setup-v1.2.34.exe](https://github.com/s0ng1v/BattScope/releases/download/v1.2.34/BattScope-Setup-v1.2.34.exe) · [Releases 页面](https://github.com/s0ng1v/BattScope/releases/latest) |
+| **GitHub Actions** | 每次提交自动构建，产物在 Actions 的 Artifacts 里 | [构建记录](https://github.com/Tensyd/BattScope/actions) |
 
 > **使用提示**：
 > 1. 首次安装运行后，若任务栏图标被系统折叠进右下角 `^` 箭头内，直接将其拖出到任务栏即可永久常驻显示。
