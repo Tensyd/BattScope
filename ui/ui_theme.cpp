@@ -1,6 +1,6 @@
 #include "ui_theme.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 bool DetectSystemDarkMode() {
     DWORD value = 1;
@@ -100,37 +100,37 @@ ThemePalette GetThemePalette(bool is_dark) {
     return p;
 }
 
-bool IsDeviceMuted(const octans_device_view_t &dev) {
-    return dev.power_state == OCTANS_PWR_SLEEPING ||
-           dev.power_state == OCTANS_PWR_OFFLINE;
+bool IsDeviceMuted(const battscope_device_view_t &dev) {
+    return dev.power_state == BATTSCOPE_PWR_SLEEPING ||
+           dev.power_state == BATTSCOPE_PWR_OFFLINE;
 }
 
-D2D1_COLOR_F GetDeviceAccentColor(const octans_device_view_t &dev, const ThemePalette &pal, TrayStyle style) {
-    /* Unified semantic thresholds across ALL 3 styles (Octans / Nebula / Pulsar):
+D2D1_COLOR_F GetDeviceAccentColor(const battscope_device_view_t &dev, const ThemePalette &pal, TrayStyle style) {
+    /* Unified semantic thresholds across ALL 3 styles (BattScope / Nebula / Pulsar):
      *   <= 10%     : Red    (#FF3B30 / #FF453A, liquid #FF5C6C)
      *   11% .. 40% : Orange (#FF9500 / #FF9F0A, liquid #FFC233)
      *   > 40%      : Green  (#34C759 / #30D158, liquid #34DE89)
-     *   Charging   : Sky Blue (#38BDF8) in Octans liquid kit, Green in Nebula / Pulsar
+     *   Charging   : Sky Blue (#38BDF8) in BattScope liquid kit, Green in Nebula / Pulsar
      *   Full       : Green */
     if (IsDeviceMuted(dev) || dev.battery_percent < 0) {
         return pal.ring_muted;
     }
-    if (dev.power_state == OCTANS_PWR_CHARGING) {
-        return (style == TRAY_STYLE_OCTANS) ? HexColor(0x38BDF8, 1.0f) : pal.ring_charging;
+    if (dev.power_state == BATTSCOPE_PWR_CHARGING) {
+        return (style == TRAY_STYLE_BATTSCOPE) ? HexColor(0x38BDF8, 1.0f) : pal.ring_charging;
     }
-    if (dev.power_state == OCTANS_PWR_FULL) {
-        return (style == TRAY_STYLE_OCTANS) ? HexColor(0x34DE89, 1.0f) : pal.ring_normal;
+    if (dev.power_state == BATTSCOPE_PWR_FULL) {
+        return (style == TRAY_STYLE_BATTSCOPE) ? HexColor(0x34DE89, 1.0f) : pal.ring_normal;
     }
     if (dev.is_low_battery || dev.battery_percent <= 10) {
-        return (style == TRAY_STYLE_OCTANS) ? HexColor(0xFF5C6C, 1.0f) : pal.ring_low;
+        return (style == TRAY_STYLE_BATTSCOPE) ? HexColor(0xFF5C6C, 1.0f) : pal.ring_low;
     }
     if (dev.battery_percent <= 40) {
-        return (style == TRAY_STYLE_OCTANS) ? HexColor(0xFF9824, 1.0f) : pal.ring_mid;
+        return (style == TRAY_STYLE_BATTSCOPE) ? HexColor(0xFF9824, 1.0f) : pal.ring_mid;
     }
-    return (style == TRAY_STYLE_OCTANS) ? HexColor(0x34DE89, 1.0f) : pal.ring_normal;
+    return (style == TRAY_STYLE_BATTSCOPE) ? HexColor(0x34DE89, 1.0f) : pal.ring_normal;
 }
 
-LiquidGradientColors GetDeviceLiquidColors(const octans_device_view_t &dev, const ThemePalette &pal) {
+LiquidGradientColors GetDeviceLiquidColors(const battscope_device_view_t &dev, const ThemePalette &pal) {
     (void)pal;
     LiquidGradientColors c = {};
     if (IsDeviceMuted(dev) || dev.battery_percent < 0) {
@@ -140,7 +140,7 @@ LiquidGradientColors GetDeviceLiquidColors(const octans_device_view_t &dev, cons
         c.wave_back = HexColor(0xD4D4D8, 0.50f);
         return c;
     }
-    if (dev.power_state == OCTANS_PWR_CHARGING) {
+    if (dev.power_state == BATTSCOPE_PWR_CHARGING) {
         /* Kit charging palette: #9BE7FF -> #38BDF8 -> #0EA5E9 (back #CBEFFF) */
         c.top       = HexColor(0x9BE7FF, 1.0f);
         c.mid       = HexColor(0x38BDF8, 1.0f);
@@ -148,7 +148,7 @@ LiquidGradientColors GetDeviceLiquidColors(const octans_device_view_t &dev, cons
         c.wave_back = HexColor(0xCBEFFF, 1.0f);
         return c;
     }
-    if (dev.power_state == OCTANS_PWR_FULL) {
+    if (dev.power_state == BATTSCOPE_PWR_FULL) {
         c.top       = HexColor(0x82F7C6, 1.0f);
         c.mid       = HexColor(0x34DE89, 1.0f);
         c.bot       = HexColor(0x1EC673, 1.0f);
@@ -214,4 +214,4 @@ void ClearWin11BackdropForExit(HWND hwnd) {
     DwmSetWindowAttribute(hwnd, 33, &none, sizeof(none));
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

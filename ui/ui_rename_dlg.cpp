@@ -2,7 +2,7 @@
 #include "ui_theme.h"
 #include "ui_fonts.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr int IDC_RENAME_EDIT   = 101;
 static constexpr int IDC_RENAME_CANCEL = IDCANCEL;
@@ -57,7 +57,7 @@ static bool EnsureSheetResources(RenameSheetState &st) {
             return false;
         }
         auto make_fmt = [&](ComPtr<IDWriteTextFormat> &out, DWRITE_FONT_WEIGHT w, float sz, DWRITE_TEXT_ALIGNMENT al) {
-            CreateOctansTextFormat(st.dwrite.Get(), w, sz, al, DWRITE_FONT_STRETCH_NORMAL, false, out);
+            CreateBattScopeTextFormat(st.dwrite.Get(), w, sz, al, DWRITE_FONT_STRETCH_NORMAL, false, out);
         };
         make_fmt(st.fmt_title, DWRITE_FONT_WEIGHT_SEMI_BOLD, 15.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
         make_fmt(st.fmt_sub,   DWRITE_FONT_WEIGHT_REGULAR,   11.5f, DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -357,7 +357,7 @@ bool ShowRenameAliasDialog(
 ) {
     if (!out_alias || out_cap == 0) return false;
 
-    static const wchar_t *kClassName = L"OctansRenameSheetWnd";
+    static const wchar_t *kClassName = L"BattScopeRenameSheetWnd";
     static bool registered = false;
     HINSTANCE hinst = GetModuleHandleW(nullptr);
     if (!registered) {
@@ -535,4 +535,4 @@ bool ShowRenameAliasDialog(
     return false;
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

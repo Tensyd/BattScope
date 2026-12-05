@@ -1,16 +1,16 @@
-#ifndef OCTANS_UI_TRAY_H
-#define OCTANS_UI_TRAY_H
+#ifndef BATTSCOPE_UI_TRAY_H
+#define BATTSCOPE_UI_TRAY_H
 
 #include "ui_internal.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 bool TrayInit(HWND host_hwnd);
 void TrayShutdown();
 
 /* Sync all tray icons (1 fallback icon if 0 pinned devices are active, or 1 dedicated icon per pinned device). */
 void TraySyncAll(
-    const octans_device_view_t *devices,
+    const battscope_device_view_t *devices,
     size_t count,
     const char (*pinned_ids)[64],
     size_t pinned_count,
@@ -33,6 +33,6 @@ void TrayReleaseRenderCache();
 /* Show a Windows native system warning notification (prefers device's pinned tray slot, else Slot 0). */
 void TrayShowWarningBalloon(const char *preferred_device_id, const wchar_t *title, const wchar_t *body);
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */
 
-#endif /* OCTANS_UI_TRAY_H */
+#endif /* BATTSCOPE_UI_TRAY_H */

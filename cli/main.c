@@ -3,8 +3,8 @@
 #endif
 #include <windows.h>
 
-#include "octans_core.h"
-#include "octans_version.h"
+#include "battscope_core.h"
+#include "battscope_version.h"
 #include "../core/hid_enum.h"
 #include "../engine/broad_scan.h"
 #include "../engine/family_request.h"
@@ -26,68 +26,68 @@ static BOOL WINAPI console_ctrl_handler(DWORD ctrl_type) {
     return FALSE;
 }
 
-static const char *kind_label(octans_device_kind_t k) {
+static const char *kind_label(battscope_device_kind_t k) {
     switch (k) {
-    case OCTANS_DEV_MOUSE: return "Mouse";
-    case OCTANS_DEV_KEYBOARD: return "Keyboard";
-    case OCTANS_DEV_HEADSET: return "Headset";
-    case OCTANS_DEV_EARBUDS: return "Earbuds";
-    case OCTANS_DEV_GAMEPAD: return "Gamepad";
-    case OCTANS_DEV_STYLUS: return "Stylus";
-    case OCTANS_DEV_SPEAKER: return "Speaker";
-    case OCTANS_DEV_OTHER: return "Other";
+    case BATTSCOPE_DEV_MOUSE: return "Mouse";
+    case BATTSCOPE_DEV_KEYBOARD: return "Keyboard";
+    case BATTSCOPE_DEV_HEADSET: return "Headset";
+    case BATTSCOPE_DEV_EARBUDS: return "Earbuds";
+    case BATTSCOPE_DEV_GAMEPAD: return "Gamepad";
+    case BATTSCOPE_DEV_STYLUS: return "Stylus";
+    case BATTSCOPE_DEV_SPEAKER: return "Speaker";
+    case BATTSCOPE_DEV_OTHER: return "Other";
     default: return "Unknown";
     }
 }
 
-static const char *conn_label(octans_conn_kind_t c) {
+static const char *conn_label(battscope_conn_kind_t c) {
     switch (c) {
-    case OCTANS_CONN_DONGLE_24G: return "2.4G";
-    case OCTANS_CONN_BLUETOOTH: return "BT";
-    case OCTANS_CONN_WIRED: return "Wired";
-    case OCTANS_CONN_NEARLINK: return "NearLink";
+    case BATTSCOPE_CONN_DONGLE_24G: return "2.4G";
+    case BATTSCOPE_CONN_BLUETOOTH: return "BT";
+    case BATTSCOPE_CONN_WIRED: return "Wired";
+    case BATTSCOPE_CONN_NEARLINK: return "NearLink";
     default: return "-";
     }
 }
 
-static const char *power_label(octans_power_state_t p) {
+static const char *power_label(battscope_power_state_t p) {
     switch (p) {
-    case OCTANS_PWR_DISCHARGING: return "Discharging";
-    case OCTANS_PWR_CHARGING: return "Charging";
-    case OCTANS_PWR_FULL: return "Full";
-    case OCTANS_PWR_SLEEPING: return "Sleeping";
-    case OCTANS_PWR_OFFLINE: return "Offline";
+    case BATTSCOPE_PWR_DISCHARGING: return "Discharging";
+    case BATTSCOPE_PWR_CHARGING: return "Charging";
+    case BATTSCOPE_PWR_FULL: return "Full";
+    case BATTSCOPE_PWR_SLEEPING: return "Sleeping";
+    case BATTSCOPE_PWR_OFFLINE: return "Offline";
     default: return "Unknown";
     }
 }
 
 static void print_usage(void) {
     printf(
-        "Octans Backend CLI v%s (UI ABI v%d)\n"
+        "BattScope Backend CLI v%s (UI ABI v%d)\n"
         "Usage:\n"
-        "  octans-cli.exe probe [--dump] [--raw] [--redact]\n"
+        "  battscope-cli.exe probe [--dump] [--raw] [--redact]\n"
         "                                  Enumerate HID/BT interfaces (--redact omits Bluetooth IDs)\n"
-        "  octans-cli.exe list [--json] [--debug]         Query all peripherals once\n"
-        "  octans-cli.exe watch [--interval MS] [--json]  Poll continuously on hotplug/timer\n"
-        "  octans-cli.exe discover                        Broad-scan unknown vendor HIDs\n"
-        "  octans-cli.exe test-rule <ini_path>            Test external devices.ini rule file\n"
-        "  octans-cli.exe --once [--json] [--debug]       Alias for `list`\n"
-        "  octans-cli.exe --version                       Print version\n",
-        OCTANS_VERSION_STR,
-        OCTANS_UI_API_VERSION);
+        "  battscope-cli.exe list [--json] [--debug]         Query all peripherals once\n"
+        "  battscope-cli.exe watch [--interval MS] [--json]  Poll continuously on hotplug/timer\n"
+        "  battscope-cli.exe discover                        Broad-scan unknown vendor HIDs\n"
+        "  battscope-cli.exe test-rule <ini_path>            Test external devices.ini rule file\n"
+        "  battscope-cli.exe --once [--json] [--debug]       Alias for `list`\n"
+        "  battscope-cli.exe --version                       Print version\n",
+        BATTSCOPE_VERSION_STR,
+        BATTSCOPE_UI_API_VERSION);
 }
 
-static void print_devices_table(const octans_device_view_t *views, size_t count) {
+static void print_devices_table(const battscope_device_view_t *views, size_t count) {
     if (count == 0) {
         printf("No supported wireless peripheral battery readings found.\n");
         return;
     }
     printf("Found %zu peripheral(s):\n", count);
     for (size_t i = 0; i < count; ++i) {
-        const octans_device_view_t *v = &views[i];
+        const battscope_device_view_t *v = &views[i];
         char name_u8[192], brand_u8[96];
-        octans_wide_to_utf8(v->name, name_u8, sizeof(name_u8));
-        octans_wide_to_utf8(v->brand, brand_u8, sizeof(brand_u8));
+        battscope_wide_to_utf8(v->name, name_u8, sizeof(name_u8));
+        battscope_wide_to_utf8(v->brand, brand_u8, sizeof(brand_u8));
 
         char batt_str[16];
         if (v->battery_percent >= 0) {
@@ -118,55 +118,55 @@ static void print_devices_table(const octans_device_view_t *views, size_t count)
     }
 }
 
-static int run_list(octans_engine_t *eng, int json_mode) {
-    int rc = octans_engine_poll(eng, 1);
-    if (rc != OCTANS_OK) return 1;
+static int run_list(battscope_engine_t *eng, int json_mode) {
+    int rc = battscope_engine_poll(eng, 1);
+    if (rc != BATTSCOPE_OK) return 1;
 
     if (json_mode) {
         char json_buf[16384];
-        int n = octans_engine_format_json(eng, json_buf, sizeof(json_buf));
+        int n = battscope_engine_format_json(eng, json_buf, sizeof(json_buf));
         if (n < 0) {
             fprintf(stderr, "JSON formatting failed (%d)\n", n);
             return 1;
         }
         printf("%s\n", json_buf);
     } else {
-        octans_device_view_t views[OCTANS_MAX_DEVICES];
-        size_t n = octans_engine_get_devices(eng, views, OCTANS_MAX_DEVICES);
+        battscope_device_view_t views[BATTSCOPE_MAX_DEVICES];
+        size_t n = battscope_engine_get_devices(eng, views, BATTSCOPE_MAX_DEVICES);
         print_devices_table(views, n);
     }
     return 0;
 }
 
 static int run_discover(int debug_mode) {
-    octans_hid_info_t ifaces[OCTANS_MAX_HID_IFACES];
-    size_t n = octans_hid_enumerate(ifaces, OCTANS_MAX_HID_IFACES);
-    int group_hit[OCTANS_MAX_HID_IFACES];
+    battscope_hid_info_t ifaces[BATTSCOPE_MAX_HID_IFACES];
+    size_t n = battscope_hid_enumerate(ifaces, BATTSCOPE_MAX_HID_IFACES);
+    int group_hit[BATTSCOPE_MAX_HID_IFACES];
     memset(group_hit, 0, sizeof(group_hit));
 
     for (size_t i = 0; i < n; ++i) {
-        if (ifaces[i].vid == OCTANS_LOGITECH_VID) {
+        if (ifaces[i].vid == BATTSCOPE_LOGITECH_VID) {
             group_hit[i] = 1;
             continue;
         }
         for (size_t p = 0; p < g_protocols_count; ++p) {
-            if (octans_proto_matches_iface(&g_protocols[p], &ifaces[i])) {
+            if (battscope_proto_matches_iface(&g_protocols[p], &ifaces[i])) {
                 group_hit[i] = 1;
                 break;
             }
         }
     }
 
-    octans_broad_cache_t cache;
-    octans_broad_cache_clear(&cache);
-    octans_proto_reading_t hits[16];
-    size_t hit_n = octans_broad_scan_unknowns(ifaces, n, group_hit, &cache, NULL, debug_mode, hits, 16);
+    battscope_broad_cache_t cache;
+    battscope_broad_cache_clear(&cache);
+    battscope_proto_reading_t hits[16];
+    size_t hit_n = battscope_broad_scan_unknowns(ifaces, n, group_hit, &cache, NULL, debug_mode, hits, 16);
 
     if (hit_n > 0) {
         printf("Broad scan matched %zu unknown device(s):\n", hit_n);
         for (size_t i = 0; i < hit_n; ++i) {
             char nu8[192];
-            octans_wide_to_utf8(hits[i].name, nu8, sizeof(nu8));
+            battscope_wide_to_utf8(hits[i].name, nu8, sizeof(nu8));
             printf("  %s  VID:PID=%04X:%04X  %d%%  [%s]\n",
                    nu8, (unsigned)hits[i].vid, (unsigned)hits[i].pid,
                    (int)hits[i].battery_percent, hits[i].source_tag);
@@ -178,10 +178,10 @@ static int run_discover(int debug_mode) {
     printf("\nRemaining unrecognized vendor HID interfaces (UP >= 0xFF00):\n");
     size_t rem = 0;
     for (size_t i = 0; i < n; ++i) {
-        const octans_hid_info_t *it = &ifaces[i];
+        const battscope_hid_info_t *it = &ifaces[i];
         if (group_hit[i] || it->vid == 0u || it->usage_page < 0xFF00u) continue;
         char pu8[192];
-        octans_wide_to_utf8(it->product, pu8, sizeof(pu8));
+        battscope_wide_to_utf8(it->product, pu8, sizeof(pu8));
         printf("  [%zu] VID=%04X PID=%04X MI=%02d UP=%04X:%04X IN=%u OUT=%u FEAT=%u PROD=\"%s\"\n",
                i, (unsigned)it->vid, (unsigned)it->pid, it->interface_num,
                (unsigned)it->usage_page, (unsigned)it->usage,
@@ -197,15 +197,15 @@ static int run_test_rule(const char *path_u8) {
     MultiByteToWideChar(CP_UTF8, 0, path_u8, -1, wpath, MAX_PATH);
     wpath[MAX_PATH - 1] = L'\0';
 
-    octans_user_rule_t rules[OCTANS_MAX_USER_RULES];
-    size_t rcount = octans_user_rules_load_file(wpath, rules, OCTANS_MAX_USER_RULES);
+    battscope_user_rule_t rules[BATTSCOPE_MAX_USER_RULES];
+    size_t rcount = battscope_user_rules_load_file(wpath, rules, BATTSCOPE_MAX_USER_RULES);
     if (rcount == 0) {
         fprintf(stderr, "No valid rules loaded from %s\n", path_u8);
         return 1;
     }
 
-    octans_hid_info_t ifaces[OCTANS_MAX_HID_IFACES];
-    size_t n = octans_hid_enumerate(ifaces, OCTANS_MAX_HID_IFACES);
+    battscope_hid_info_t ifaces[BATTSCOPE_MAX_HID_IFACES];
+    size_t n = battscope_hid_enumerate(ifaces, BATTSCOPE_MAX_HID_IFACES);
     int any_ok = 0;
 
     for (size_t u = 0; u < rcount; ++u) {
@@ -213,14 +213,14 @@ static int run_test_rule(const char *path_u8) {
         int ok_this = 0;
         int saw_raw = 0;
         for (size_t i = 0; i < n; ++i) {
-            if (!octans_user_rule_matches_iface(&rules[u], &ifaces[i])) continue;
+            if (!battscope_user_rule_matches_iface(&rules[u], &ifaces[i])) continue;
             matched = 1;
-            octans_proto_reading_t r;
+            battscope_proto_reading_t r;
             uint8_t raw[128];
             size_t raw_len = 0;
-            if (octans_user_rule_query_iface(&rules[u], &ifaces[i], 300u, &r, raw, sizeof(raw), &raw_len) && r.valid) {
+            if (battscope_user_rule_query_iface(&rules[u], &ifaces[i], 300u, &r, raw, sizeof(raw), &raw_len) && r.valid) {
                 char nu8[192];
-                octans_wide_to_utf8(r.name, nu8, sizeof(nu8));
+                battscope_wide_to_utf8(r.name, nu8, sizeof(nu8));
                 printf("[OK] %s -> %s (%04X:%04X): %d%% (%s)\n",
                        rules[u].section, nu8, (unsigned)r.vid, (unsigned)r.pid,
                        (int)r.battery_percent, power_label(r.power_state));
@@ -262,7 +262,7 @@ int main(int argc, char **argv) {
             print_usage();
             return 0;
         } else if (strcmp(arg, "-v") == 0 || strcmp(arg, "--version") == 0) {
-            printf("Octans v%s\n", OCTANS_VERSION_STR);
+            printf("BattScope v%s\n", BATTSCOPE_VERSION_STR);
             return 0;
         } else if (strcmp(arg, "--once") == 0) {
             cmd = "list";
@@ -293,29 +293,29 @@ int main(int argc, char **argv) {
     if (!cmd) cmd = "list";
 
     if (strcmp(cmd, "probe") == 0) {
-        octans_probe_opts_t opts = {dump_caps || !raw_dump, raw_dump, 1, redact_ids};
-        return (octans_probe_run(&opts, stdout) == OCTANS_OK) ? 0 : 1;
+        battscope_probe_opts_t opts = {dump_caps || !raw_dump, raw_dump, 1, redact_ids};
+        return (battscope_probe_run(&opts, stdout) == BATTSCOPE_OK) ? 0 : 1;
     }
     if (strcmp(cmd, "discover") == 0) {
         return run_discover(debug_mode);
     }
     if (strcmp(cmd, "test-rule") == 0) {
         if (!rule_arg) {
-            fprintf(stderr, "Usage: octans-cli.exe test-rule <ini_path>\n");
+            fprintf(stderr, "Usage: battscope-cli.exe test-rule <ini_path>\n");
             return 2;
         }
         return run_test_rule(rule_arg);
     }
 
-    octans_config_t cfg;
+    battscope_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
     cfg.poll_interval_ms = interval_ms;
     cfg.passive_listen_ms = 250u;
     cfg.debug_log = debug_mode;
 
-    octans_engine_t *eng = octans_engine_create(&cfg);
+    battscope_engine_t *eng = battscope_engine_create(&cfg);
     if (!eng) {
-        fprintf(stderr, "Failed to initialize Octans engine\n");
+        fprintf(stderr, "Failed to initialize BattScope engine\n");
         return 1;
     }
 
@@ -326,16 +326,16 @@ int main(int argc, char **argv) {
         SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
         char prev_json[16384] = {0};
         while (!InterlockedCompareExchange(&g_stop_watch, 0, 0) &&
-               !octans_engine_quit_requested(eng)) {
-            octans_engine_poll(eng, 0);
+               !battscope_engine_quit_requested(eng)) {
+            battscope_engine_poll(eng, 0);
             char cur_json[16384];
-            if (octans_engine_format_json(eng, cur_json, sizeof(cur_json)) >= 0) {
+            if (battscope_engine_format_json(eng, cur_json, sizeof(cur_json)) >= 0) {
                 if (strcmp(cur_json, prev_json) != 0) {
                     if (json_mode) {
                         printf("%s\n", cur_json);
                     } else {
-                        octans_device_view_t views[OCTANS_MAX_DEVICES];
-                        size_t n = octans_engine_get_devices(eng, views, OCTANS_MAX_DEVICES);
+                        battscope_device_view_t views[BATTSCOPE_MAX_DEVICES];
+                        size_t n = battscope_engine_get_devices(eng, views, BATTSCOPE_MAX_DEVICES);
                         print_devices_table(views, n);
                     }
                     fflush(stdout);
@@ -354,6 +354,6 @@ int main(int argc, char **argv) {
         exit_code = 2;
     }
 
-    octans_engine_destroy(eng);
+    battscope_engine_destroy(eng);
     return exit_code;
 }

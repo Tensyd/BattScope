@@ -96,7 +96,7 @@ static void query_hid_string(HANDLE h,
 
 static void build_group_key(const wchar_t *path, char *out, size_t out_cap) {
     char utf8[512];
-    octans_wide_to_utf8(path, utf8, sizeof(utf8));
+    battscope_wide_to_utf8(path, utf8, sizeof(utf8));
     for (size_t i = 0; utf8[i]; ++i) {
         utf8[i] = (char)tolower((unsigned char)utf8[i]);
     }
@@ -129,7 +129,7 @@ static void build_group_key(const wchar_t *path, char *out, size_t out_cap) {
     out[pos] = '\0';
 }
 
-int octans_hid_is_exclusive_usage(uint16_t usage_page, uint16_t usage) {
+int battscope_hid_is_exclusive_usage(uint16_t usage_page, uint16_t usage) {
     if (usage_page == 0x0001) {
         return usage == 0x0001 || usage == 0x0002 || usage == 0x0006 || usage == 0x0007;
     }
@@ -139,7 +139,7 @@ int octans_hid_is_exclusive_usage(uint16_t usage_page, uint16_t usage) {
     return 0;
 }
 
-void octans_wide_to_utf8(const wchar_t *src, char *dst, size_t dst_cap) {
+void battscope_wide_to_utf8(const wchar_t *src, char *dst, size_t dst_cap) {
     if (!dst || dst_cap == 0) return;
     dst[0] = '\0';
     if (!src || !src[0]) return;
@@ -149,7 +149,7 @@ void octans_wide_to_utf8(const wchar_t *src, char *dst, size_t dst_cap) {
     }
 }
 
-static void probe_single_interface(const wchar_t *path, octans_hid_info_t *info) {
+static void probe_single_interface(const wchar_t *path, battscope_hid_info_t *info) {
     memset(info, 0, sizeof(*info));
     wcsncpy(info->path, path, 511);
     info->path[511] = L'\0';
@@ -210,7 +210,7 @@ static void probe_single_interface(const wchar_t *path, octans_hid_info_t *info)
             info->num_input_value_caps = caps.NumberInputValueCaps;
             info->num_output_value_caps = caps.NumberOutputValueCaps;
             info->num_feature_value_caps = caps.NumberFeatureValueCaps;
-            info->is_system_exclusive = octans_hid_is_exclusive_usage(caps.UsagePage, caps.Usage);
+            info->is_system_exclusive = battscope_hid_is_exclusive_usage(caps.UsagePage, caps.Usage);
         }
         HidD_FreePreparsedData(preparsed);
     }
@@ -218,7 +218,7 @@ static void probe_single_interface(const wchar_t *path, octans_hid_info_t *info)
     CloseHandle(h);
 }
 
-size_t octans_hid_enumerate(octans_hid_info_t *out, size_t max_count) {
+size_t battscope_hid_enumerate(battscope_hid_info_t *out, size_t max_count) {
     if (!out || max_count == 0) return 0;
 
     GUID hid_guid;

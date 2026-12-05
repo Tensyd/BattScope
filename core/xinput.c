@@ -7,54 +7,54 @@
 
 #include <string.h>
 
-#define OCTANS_XINPUT_BATTERY_DEVTYPE_GAMEPAD 0x00u
+#define BATTSCOPE_XINPUT_BATTERY_DEVTYPE_GAMEPAD 0x00u
 
-#define OCTANS_BATTERY_TYPE_DISCONNECTED 0x00u
-#define OCTANS_BATTERY_TYPE_WIRED        0x01u
-#define OCTANS_BATTERY_TYPE_ALKALINE     0x02u
-#define OCTANS_BATTERY_TYPE_NIMH         0x03u
+#define BATTSCOPE_BATTERY_TYPE_DISCONNECTED 0x00u
+#define BATTSCOPE_BATTERY_TYPE_WIRED        0x01u
+#define BATTSCOPE_BATTERY_TYPE_ALKALINE     0x02u
+#define BATTSCOPE_BATTERY_TYPE_NIMH         0x03u
 
-#define OCTANS_BATTERY_LEVEL_EMPTY  0x00u
-#define OCTANS_BATTERY_LEVEL_LOW    0x01u
-#define OCTANS_BATTERY_LEVEL_MEDIUM 0x02u
-#define OCTANS_BATTERY_LEVEL_FULL   0x03u
+#define BATTSCOPE_BATTERY_LEVEL_EMPTY  0x00u
+#define BATTSCOPE_BATTERY_LEVEL_LOW    0x01u
+#define BATTSCOPE_BATTERY_LEVEL_MEDIUM 0x02u
+#define BATTSCOPE_BATTERY_LEVEL_FULL   0x03u
 
-typedef struct octans_xinput_batt_info {
+typedef struct battscope_xinput_batt_info {
     BYTE BatteryType;
     BYTE BatteryLevel;
-} octans_xinput_batt_info_t;
+} battscope_xinput_batt_info_t;
 
 typedef DWORD (WINAPI *pfn_XInputGetBatteryInformation)(
-    DWORD dwUserIndex, BYTE devType, octans_xinput_batt_info_t *pBatteryInformation);
+    DWORD dwUserIndex, BYTE devType, battscope_xinput_batt_info_t *pBatteryInformation);
 
-int octans_xinput_map_battery(uint8_t type, uint8_t level, int *out_pct, int *out_wired) {
+int battscope_xinput_map_battery(uint8_t type, uint8_t level, int *out_pct, int *out_wired) {
     if (out_pct) *out_pct = -1;
     if (out_wired) *out_wired = 0;
 
-    if (type == OCTANS_BATTERY_TYPE_DISCONNECTED) {
+    if (type == BATTSCOPE_BATTERY_TYPE_DISCONNECTED) {
         return 0;
     }
-    if (type == OCTANS_BATTERY_TYPE_WIRED) {
+    if (type == BATTSCOPE_BATTERY_TYPE_WIRED) {
         if (out_wired) *out_wired = 1;
         return 0;
     }
-    if (type != OCTANS_BATTERY_TYPE_ALKALINE && type != OCTANS_BATTERY_TYPE_NIMH) {
+    if (type != BATTSCOPE_BATTERY_TYPE_ALKALINE && type != BATTSCOPE_BATTERY_TYPE_NIMH) {
         return 0;
     }
 
     int pct;
     switch (level) {
-    case OCTANS_BATTERY_LEVEL_EMPTY:  pct = 5; break;
-    case OCTANS_BATTERY_LEVEL_LOW:    pct = 25; break;
-    case OCTANS_BATTERY_LEVEL_MEDIUM: pct = 60; break;
-    case OCTANS_BATTERY_LEVEL_FULL:   pct = 100; break;
+    case BATTSCOPE_BATTERY_LEVEL_EMPTY:  pct = 5; break;
+    case BATTSCOPE_BATTERY_LEVEL_LOW:    pct = 25; break;
+    case BATTSCOPE_BATTERY_LEVEL_MEDIUM: pct = 60; break;
+    case BATTSCOPE_BATTERY_LEVEL_FULL:   pct = 100; break;
     default:                          return 0;
     }
     if (out_pct) *out_pct = pct;
     return 1;
 }
 
-size_t octans_xinput_enumerate(octans_xinput_battery_t *out, size_t max_count) {
+size_t battscope_xinput_enumerate(battscope_xinput_battery_t *out, size_t max_count) {
     if (!out || max_count == 0) return 0;
 
     HMODULE mod = LoadLibraryW(L"xinput1_4.dll");
@@ -73,18 +73,18 @@ size_t octans_xinput_enumerate(octans_xinput_battery_t *out, size_t max_count) {
     }
 
     size_t count = 0;
-    for (DWORD slot = 0; slot < OCTANS_MAX_XINPUT_SLOTS && count < max_count; ++slot) {
-        octans_xinput_batt_info_t bi;
+    for (DWORD slot = 0; slot < BATTSCOPE_MAX_XINPUT_SLOTS && count < max_count; ++slot) {
+        battscope_xinput_batt_info_t bi;
         memset(&bi, 0, sizeof(bi));
-        if (u.fn(slot, OCTANS_XINPUT_BATTERY_DEVTYPE_GAMEPAD, &bi) != ERROR_SUCCESS) {
+        if (u.fn(slot, BATTSCOPE_XINPUT_BATTERY_DEVTYPE_GAMEPAD, &bi) != ERROR_SUCCESS) {
             continue;
         }
         int pct = -1;
         int wired = 0;
-        if (!octans_xinput_map_battery(bi.BatteryType, bi.BatteryLevel, &pct, &wired)) {
+        if (!battscope_xinput_map_battery(bi.BatteryType, bi.BatteryLevel, &pct, &wired)) {
             continue;
         }
-        octans_xinput_battery_t item;
+        battscope_xinput_battery_t item;
         memset(&item, 0, sizeof(item));
         item.slot = (uint8_t)slot;
         item.battery_type = bi.BatteryType;

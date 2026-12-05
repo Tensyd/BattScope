@@ -5,7 +5,7 @@
 #include "ui_fonts.h"
 #include <stdio.h>
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr UINT kSlotUidBase = 10;
 
@@ -140,7 +140,7 @@ static void UnpremultiplyBgra(void *bits, int w, int h) {
  *   - TRAY_STYLE_RING_GLYPH  : Full-bleed circular battery ring + centered panel-style white device icon
  *   - TRAY_STYLE_ICON_NUMBER : Split-stack top device icon (+ charging bolt) + bottom bold colored battery number */
 static HICON RenderTrayIcon(
-    const octans_device_view_t *dev,
+    const battscope_device_view_t *dev,
     TrayStyle style,
     float tray_scale,
     int icon_px,
@@ -204,11 +204,11 @@ static HICON RenderTrayIcon(
             float cy = sz * 0.5f;
 
             if (!dev) {
-                /* 0 pinned devices or no device detected: standalone transparent Octans Logo. */
+                /* 0 pinned devices or no device detected: standalone transparent BattScope Logo. */
                 float logo_r = (s <= 1.0f)
                     ? (sz * LerpF(0.38f, 0.48f, s01))
                     : (sz * LerpF(0.48f, 0.50f, s_extra));
-                DrawOctansLogo(
+                DrawBattScopeLogo(
                     g_tray.d2d_factory.Get(),
                     rt.Get(),
                     cx, cy,
@@ -218,10 +218,10 @@ static HICON RenderTrayIcon(
                     1.0f,
                     1.0f
                 );
-            } else if (style == TRAY_STYLE_OCTANS) {
+            } else if (style == TRAY_STYLE_BATTSCOPE) {
                 /* =====================================================================
-                 * SCHEME 1 (Octans, Default): Full-bleed Liquid Silhouette Fill
-                 * Static smooth 3-stop translucent gradient matching octans_liquid_battery_kit.
+                 * SCHEME 1 (BattScope, Default): Full-bleed Liquid Silhouette Fill
+                 * Static smooth 3-stop translucent gradient matching battscope_liquid_battery_kit.
                  * ===================================================================== */
                 float pct = (dev->battery_percent >= 0)
                     ? ClampF(static_cast<float>(dev->battery_percent) / 100.0f, 0.0f, 1.0f)
@@ -236,7 +236,7 @@ static HICON RenderTrayIcon(
 
                 /* 48x48 viewBox has ~5px..12px inner padding depending on peripheral kind;
                  * boost sil_sz cleanly so at s=0.50 the actual device silhouette spans ~90% of sz! */
-                bool is_wide_sil = (dev->kind == OCTANS_DEV_KEYBOARD || dev->kind == OCTANS_DEV_GAMEPAD);
+                bool is_wide_sil = (dev->kind == BATTSCOPE_DEV_KEYBOARD || dev->kind == BATTSCOPE_DEV_GAMEPAD);
                 float base_50 = is_wide_sil ? 1.12f : 1.22f;
                 float sil_ratio = (s01 <= 0.50f)
                     ? LerpF(base_50 * 0.78f, base_50, s01 * 2.0f)
@@ -261,7 +261,7 @@ static HICON RenderTrayIcon(
                     1.0f
                 );
 
-                if (dev->power_state == OCTANS_PWR_CHARGING) {
+                if (dev->power_state == BATTSCOPE_PWR_CHARGING) {
                     float br = sz * 0.20f;
                     float bx = sz - br - 0.5f;
                     float by = sz - br - 0.5f;
@@ -286,7 +286,7 @@ static HICON RenderTrayIcon(
                     : (tb_dark ? HexColor(0xFFFFFF, 0.99f) : HexColor(0x141416, 0.98f));
                 D2D1_COLOR_F num_col = GetDeviceAccentColor(*dev, pal, TRAY_STYLE_PULSAR);
                 if (!tb_dark && !IsDeviceMuted(*dev) && dev->battery_percent >= 0) {
-                    if (dev->power_state == OCTANS_PWR_CHARGING || dev->power_state == OCTANS_PWR_FULL || dev->battery_percent > 40) {
+                    if (dev->power_state == BATTSCOPE_PWR_CHARGING || dev->power_state == BATTSCOPE_PWR_FULL || dev->battery_percent > 40) {
                         num_col = HexColor(0x149B38, 1.0f);
                     } else if (dev->is_low_battery || dev->battery_percent <= 10) {
                         num_col = HexColor(0xDC2620, 1.0f);
@@ -299,11 +299,11 @@ static HICON RenderTrayIcon(
                 rt->CreateSolidColorBrush(glyph_ink, ink_brush.Put());
                 rt->CreateSolidColorBrush(num_col, num_brush.Put());
 
-                bool is_tall = (dev->kind == OCTANS_DEV_MOUSE ||
-                                dev->kind == OCTANS_DEV_SPEAKER ||
-                                dev->kind == OCTANS_DEV_STYLUS ||
-                                dev->kind == OCTANS_DEV_EARBUDS);
-                bool is_headset = (dev->kind == OCTANS_DEV_HEADSET);
+                bool is_tall = (dev->kind == BATTSCOPE_DEV_MOUSE ||
+                                dev->kind == BATTSCOPE_DEV_SPEAKER ||
+                                dev->kind == BATTSCOPE_DEV_STYLUS ||
+                                dev->kind == BATTSCOPE_DEV_EARBUDS);
+                bool is_headset = (dev->kind == BATTSCOPE_DEV_HEADSET);
 
                 float top_pad = LerpF(sz * 0.020f, 0.0f, ClampF(s01 * 1.6f, 0.0f, 1.0f));
                 float target_icon_h = is_tall
@@ -320,11 +320,11 @@ static HICON RenderTrayIcon(
                 if (is_tall) {
                     g_half = target_icon_h / 2.10f;
                     visual_half_h = target_icon_h * 0.5f;
-                    sx_icon = (dev->kind == OCTANS_DEV_MOUSE)
+                    sx_icon = (dev->kind == BATTSCOPE_DEV_MOUSE)
                         ? ((s01 <= 0.50f) ? LerpF(1.26f, 1.40f, s01 * 2.0f) : LerpF(1.40f, 1.52f, (s01 - 0.50f) * 2.0f))
                         : LerpF(1.06f, 1.24f, s01);
                     if (s_extra > 0.0f) {
-                        sx_icon = (dev->kind == OCTANS_DEV_MOUSE)
+                        sx_icon = (dev->kind == BATTSCOPE_DEV_MOUSE)
                             ? LerpF(1.52f, 1.72f, s_extra)
                             : LerpF(1.24f, 1.38f, s_extra);
                     }
@@ -336,7 +336,7 @@ static HICON RenderTrayIcon(
                         sx_icon = LerpF(1.38f, 1.54f, s_extra);
                     }
                 } else {
-                    float h_fac = (dev->kind == OCTANS_DEV_GAMEPAD) ? 1.52f : 1.38f;
+                    float h_fac = (dev->kind == BATTSCOPE_DEV_GAMEPAD) ? 1.52f : 1.38f;
                     g_half = target_icon_h / h_fac;
                     float max_g_half = sz * LerpF(0.395f, 0.480f, s01);
                     if (s_extra > 0.0f) {
@@ -366,7 +366,7 @@ static HICON RenderTrayIcon(
                     rt->SetTransform(prev_xf);
                 }
 
-                if (dev->power_state == OCTANS_PWR_CHARGING && num_brush) {
+                if (dev->power_state == BATTSCOPE_PWR_CHARGING && num_brush) {
                     float br = sz * LerpF(0.135f, 0.160f, s01);
                     if (s_extra > 0.0f) {
                         br = sz * LerpF(0.160f, 0.172f, s_extra);
@@ -384,7 +384,7 @@ static HICON RenderTrayIcon(
                 }
 
                 wchar_t num_buf[8] = {};
-                if (dev->power_state == OCTANS_PWR_OFFLINE || dev->battery_percent < 0) {
+                if (dev->power_state == BATTSCOPE_PWR_OFFLINE || dev->battery_percent < 0) {
                     wcscpy(num_buf, L"--");
                 } else {
                     _snwprintf(num_buf, 7, L"%d", static_cast<int>(dev->battery_percent));
@@ -409,7 +409,7 @@ static HICON RenderTrayIcon(
                 if (font_sz < 11.0f) font_sz = 11.0f;
 
                 ComPtr<IDWriteTextFormat> fmt;
-                if (num_brush && CreateOctansDigitFormat(g_tray.dwrite_factory.Get(), DWRITE_FONT_WEIGHT_BLACK, font_sz, fmt)) {
+                if (num_brush && CreateBattScopeDigitFormat(g_tray.dwrite_factory.Get(), DWRITE_FONT_WEIGHT_BLACK, font_sz, fmt)) {
                     fmt->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
                     fmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
@@ -495,7 +495,7 @@ static HICON RenderTrayIcon(
                 float pct = (dev->battery_percent >= 0)
                     ? ClampF(static_cast<float>(dev->battery_percent) / 100.0f, 0.0f, 1.0f)
                     : 0.0f;
-                D2D1_COLOR_F ring_col = GetDeviceAccentColor(*dev, pal, TRAY_STYLE_OCTANS);
+                D2D1_COLOR_F ring_col = GetDeviceAccentColor(*dev, pal, TRAY_STYLE_BATTSCOPE);
                 ComPtr<ID2D1SolidColorBrush> ring_brush;
                 rt->CreateSolidColorBrush(ring_col, ring_brush.Put());
                 if (ring_brush && pct > 0.0f) {
@@ -519,9 +519,9 @@ static HICON RenderTrayIcon(
                 rt->CreateSolidColorBrush(glyph_ink, ink_brush.Put());
 
                 if (ink_brush) {
-                    bool wide_diag = (dev->kind == OCTANS_DEV_KEYBOARD ||
-                                      dev->kind == OCTANS_DEV_GAMEPAD  ||
-                                      dev->kind == OCTANS_DEV_HEADSET);
+                    bool wide_diag = (dev->kind == BATTSCOPE_DEV_KEYBOARD ||
+                                      dev->kind == BATTSCOPE_DEV_GAMEPAD  ||
+                                      dev->kind == BATTSCOPE_DEV_HEADSET);
                     /* Clean non-overlapping ratio inside inner_r */
                     float glyph_ratio;
                     if (wide_diag) {
@@ -547,7 +547,7 @@ static HICON RenderTrayIcon(
                     );
                 }
 
-                if (dev->power_state == OCTANS_PWR_CHARGING) {
+                if (dev->power_state == BATTSCOPE_PWR_CHARGING) {
                     float bx = sz - sz * 0.19f;
                     float by = sz - sz * 0.19f;
                     float br = sz * 0.21f;
@@ -586,19 +586,19 @@ static HICON RenderTrayIcon(
     return icon;
 }
 
-static void FormatSingleDeviceLine(const octans_device_view_t &d, wchar_t *line, size_t cap, bool prefix_newline) {
+static void FormatSingleDeviceLine(const battscope_device_view_t &d, wchar_t *line, size_t cap, bool prefix_newline) {
     const wchar_t *nl = prefix_newline ? L"\n" : L"";
     const wchar_t *nm = d.name[0] ? d.name : L"Device";
     const wchar_t *est = d.is_estimated ? L"~" : L"";
-    if (d.power_state == OCTANS_PWR_OFFLINE) {
+    if (d.power_state == BATTSCOPE_PWR_OFFLINE) {
         _snwprintf(line, cap - 1, L"%ls%ls: \u79bb\u7ebf", nl, nm);
-    } else if (d.power_state == OCTANS_PWR_SLEEPING) {
+    } else if (d.power_state == BATTSCOPE_PWR_SLEEPING) {
         if (d.battery_percent >= 0) {
             _snwprintf(line, cap - 1, L"%ls%ls: %ls%d%% (\u4f11\u7720)", nl, nm, est, static_cast<int>(d.battery_percent));
         } else {
             _snwprintf(line, cap - 1, L"%ls%ls: \u4f11\u7720", nl, nm);
         }
-    } else if (d.power_state == OCTANS_PWR_CHARGING) {
+    } else if (d.power_state == BATTSCOPE_PWR_CHARGING) {
         _snwprintf(line, cap - 1, L"%ls%ls: %ls%d%% (\u5145\u7535\u4e2d)", nl, nm, est, static_cast<int>(d.battery_percent));
     } else if (d.battery_percent >= 0) {
         _snwprintf(line, cap - 1, L"%ls%ls: %ls%d%%", nl, nm, est, static_cast<int>(d.battery_percent));
@@ -608,7 +608,7 @@ static void FormatSingleDeviceLine(const octans_device_view_t &d, wchar_t *line,
     line[cap - 1] = L'\0';
 }
 
-static void BuildPinnedDeviceTooltip(wchar_t *out, size_t out_cap, const octans_device_view_t &d) {
+static void BuildPinnedDeviceTooltip(wchar_t *out, size_t out_cap, const battscope_device_view_t &d) {
     FormatSingleDeviceLine(d, out, out_cap, false);
     if (d.voltage_mv > 0) {
         wchar_t extra[32] = {};
@@ -648,7 +648,7 @@ static void RemoveTraySlot(TraySlot &slot) {
 static void UpsertTraySlot(
     size_t slot_index,
     const char *device_id,
-    const octans_device_view_t *dev,
+    const battscope_device_view_t *dev,
     const wchar_t *tooltip,
     TrayStyle style,
     float tray_scale,
@@ -699,7 +699,7 @@ static void UpsertTraySlot(
         nid.uFlags |= NIF_ICON;
         nid.hIcon = new_icon ? new_icon : (slot.hicon ? slot.hicon : LoadIconW(nullptr, IDI_APPLICATION));
     }
-    wcsncpy(nid.szTip, tooltip ? tooltip : L"Octans", 127);
+    wcsncpy(nid.szTip, tooltip ? tooltip : L"BattScope", 127);
     nid.szTip[127] = L'\0';
 
     if (!slot.active) {
@@ -773,7 +773,7 @@ bool TrayInit(HWND host_hwnd) {
     bool tb_dark = DetectTaskbarDarkMode();
     const UiState &st = GetState();
     /* Initialize Slot 0 immediately so our primary taskbar slot stays stable from launch! */
-    UpsertTraySlot(0, nullptr, nullptr, L"Octans", st.tray_style, st.tray_scale, icon_px, tb_dark);
+    UpsertTraySlot(0, nullptr, nullptr, L"BattScope", st.tray_style, st.tray_scale, icon_px, tb_dark);
     return g_tray.slots[0].active;
 }
 
@@ -788,7 +788,7 @@ void TrayShutdown() {
 }
 
 void TraySyncAll(
-    const octans_device_view_t *devices,
+    const battscope_device_view_t *devices,
     size_t count,
     const char (*pinned_ids)[64],
     size_t pinned_count,
@@ -817,7 +817,7 @@ void TraySyncAll(
     }
 
     if (matched_count == 0) {
-        /* Zero pinned devices -> ALWAYS show standalone transparent Octans Logo on Slot 0,
+        /* Zero pinned devices -> ALWAYS show standalone transparent BattScope Logo on Slot 0,
          * with hover tooltip listing detected device names and battery percentages. */
         wchar_t tip[128] = {};
         if (count > 0) {
@@ -851,7 +851,7 @@ void TraySyncAll(
                 tip[127] = L'\0';
             }
         } else {
-            wcsncpy(tip, L"Octans \u00b7 \u672a\u68c0\u6d4b\u5230\u65e0\u7ebf\u5916\u8bbe", 127);
+            wcsncpy(tip, L"BattScope \u00b7 \u672a\u68c0\u6d4b\u5230\u65e0\u7ebf\u5916\u8bbe", 127);
             tip[127] = L'\0';
         }
         UpsertTraySlot(0, nullptr, nullptr, tip, style, tray_scale, icon_px, tb_dark);
@@ -863,7 +863,7 @@ void TraySyncAll(
 
     const UiState &st = GetState();
     for (size_t s = 0; s < matched_count; ++s) {
-        const octans_device_view_t &dev = devices[matched[s]];
+        const battscope_device_view_t &dev = devices[matched[s]];
         wchar_t tip[128] = {};
         BuildPinnedDeviceTooltip(tip, 128, dev);
         TrayStyle dev_style = GetEffectiveDeviceStyle(st, dev.id);
@@ -1019,4 +1019,4 @@ void TrayShowWarningBalloon(const char *preferred_device_id, const wchar_t *titl
     Shell_NotifyIconW(NIM_MODIFY, &nid);
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

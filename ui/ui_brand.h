@@ -1,18 +1,17 @@
-#ifndef OCTANS_UI_BRAND_H
-#define OCTANS_UI_BRAND_H
+#ifndef BATTSCOPE_UI_BRAND_H
+#define BATTSCOPE_UI_BRAND_H
 
 #include "ui_internal.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 /**
- * Draw the full Octans vector wordmark (tapered O-ring + polar star + "ctans")
- * fitted inside `bounds` (left-aligned, vertically centered).
+ * Draw the BattScope wordmark fitted inside `bounds` (left-aligned, vertically centered).
  *
- * `progress` in [0.0f .. 1.0f] drives the synchronized writing entrance animation
- * where the O-ring, polar star, and all letter strokes draw simultaneously.
+ * `progress` in [0.0f .. 1.0f] drives the entrance animation: the text fades in while
+ * sliding a few pixels into place.
  */
-void DrawOctansWordmark(
+void DrawBattScopeWordmark(
     ID2D1Factory *factory,
     ID2D1RenderTarget *rt,
     const D2D1_RECT_F &bounds,
@@ -22,13 +21,13 @@ void DrawOctansWordmark(
 );
 
 /**
- * Draw the standalone Octans O-mark + polar star logo centered at `(cx, cy)`
- * with outer radius `radius` and completely transparent background (no backdrop).
+ * Draw the standalone BattScope mark (reticle ring + sight ticks + battery cell)
+ * centered at `(cx, cy)` with outer radius `radius` and a transparent background.
  *
  * Set `compact_tray = true` for crisp taskbar-optimized proportions/contrast,
- * or `false` for panel empty-state display with brand gradients and polar star accent.
+ * or `false` for the panel empty state, which also draws the battery cell.
  */
-void DrawOctansLogo(
+void DrawBattScopeLogo(
     ID2D1Factory *factory,
     ID2D1RenderTarget *rt,
     float cx,
@@ -40,6 +39,6 @@ void DrawOctansLogo(
     float alpha
 );
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */
 
-#endif /* OCTANS_UI_BRAND_H */
+#endif /* BATTSCOPE_UI_BRAND_H */

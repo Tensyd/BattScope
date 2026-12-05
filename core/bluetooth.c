@@ -16,30 +16,30 @@
 #include <wctype.h>
 
 /* {104EA319-6EE2-4701-BD47-8DDBF425BBE5}, pid = 2 (DEVPKEY_Bluetooth_Battery) */
-static const DEVPROPKEY OCTANS_DEVPKEY_BT_BATTERY = {
+static const DEVPROPKEY BATTSCOPE_DEVPKEY_BT_BATTERY = {
     {0x104EA319u, 0x6EE2u, 0x4701u, {0xBD, 0x47, 0x8D, 0xDB, 0xF4, 0x25, 0xBB, 0xE5}},
     2
 };
 
 /* {83DA6326-97A6-4088-9453-A1923F573B29}, pid = 15 (DEVPKEY_Aep_IsConnected) */
-static const DEVPROPKEY OCTANS_DEVPKEY_AEP_IS_CONNECTED = {
+static const DEVPROPKEY BATTSCOPE_DEVPKEY_AEP_IS_CONNECTED = {
     {0x83DA6326u, 0x97A6u, 0x4088u, {0x94, 0x53, 0xA1, 0x92, 0x3F, 0x57, 0x3B, 0x29}},
     15
 };
 
 /* {2BD67D8B-8BEB-48D5-87E0-6CDA3428040A}, pid = 10 (DEVPKEY_Bluetooth_ClassOfDevice) */
-static const DEVPROPKEY OCTANS_DEVPKEY_BT_COD = {
+static const DEVPROPKEY BATTSCOPE_DEVPKEY_BT_COD = {
     {0x2BD67D8Bu, 0x8BEBu, 0x48D5u, {0x87, 0xE0, 0x6C, 0xDA, 0x34, 0x28, 0x04, 0x0A}},
     10
 };
 
 /* {e0cbf06c-cd8b-4647-bb8a-263b43f0f974} */
-static const GUID OCTANS_GUID_DEVCLASS_BLUETOOTH = {
+static const GUID BATTSCOPE_GUID_DEVCLASS_BLUETOOTH = {
     0xE0CBF06Cu, 0xCD8Bu, 0x4647u, {0xBB, 0x8A, 0x26, 0x3B, 0x43, 0xF0, 0xF9, 0x74}
 };
 
 /* {4d36e97d-e325-11ce-bfc1-08002be10318} */
-static const GUID OCTANS_GUID_DEVCLASS_SYSTEM = {
+static const GUID BATTSCOPE_GUID_DEVCLASS_SYSTEM = {
     0x4D36E97Du, 0xE325u, 0x11CEu, {0xBF, 0xC1, 0x08, 0x00, 0x2B, 0xE1, 0x03, 0x18}
 };
 
@@ -48,118 +48,118 @@ static const GUID OCTANS_GUID_DEVCLASS_SYSTEM = {
  * Dynamically resolved from combase.dll so zero static WinRT imports are added.
  * ============================================================================ */
 
-typedef void *octans_hstring_t;
-typedef struct octans_hstring_header {
+typedef void *battscope_hstring_t;
+typedef struct battscope_hstring_header {
     union {
         void *reserved1;
         char reserved2[24];
     } reserved;
-} octans_hstring_header_t;
+} battscope_hstring_header_t;
 
 typedef HRESULT (WINAPI *pfn_RoInitialize)(int initType);
 typedef void    (WINAPI *pfn_RoUninitialize)(void);
-typedef HRESULT (WINAPI *pfn_RoGetActivationFactory)(octans_hstring_t cls, REFIID iid, void **factory);
-typedef HRESULT (WINAPI *pfn_WindowsCreateStringReference)(LPCWSTR src, UINT32 len, octans_hstring_header_t *hdr, octans_hstring_t *hstr);
+typedef HRESULT (WINAPI *pfn_RoGetActivationFactory)(battscope_hstring_t cls, REFIID iid, void **factory);
+typedef HRESULT (WINAPI *pfn_WindowsCreateStringReference)(LPCWSTR src, UINT32 len, battscope_hstring_header_t *hdr, battscope_hstring_t *hstr);
 typedef DWORD   (WINAPI *pfn_BluetoothGetDeviceInfo)(HANDLE hRadio, BLUETOOTH_DEVICE_INFO *pbtdi);
 
-static const IID OCTANS_IID_IAsyncInfo = {
+static const IID BATTSCOPE_IID_IAsyncInfo = {
     0x00000036u, 0x0000u, 0x0000u, {0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46}
 };
-static const IID OCTANS_IID_IBtDevStatics = {
+static const IID BATTSCOPE_IID_IBtDevStatics = {
     0x0991DF51u, 0x57DBu, 0x4725u, {0xBB, 0xD7, 0x84, 0xF6, 0x43, 0x27, 0xEC, 0x2C}
 };
-static const IID OCTANS_IID_IBtLEDevStatics = {
+static const IID BATTSCOPE_IID_IBtLEDevStatics = {
     0xC8CF1A19u, 0xF0B6u, 0x4BF0u, {0x86, 0x89, 0x41, 0x30, 0x3D, 0xE2, 0xD9, 0xF4}
 };
 
-typedef struct octans_com_async_info octans_com_async_info_t;
-typedef struct octans_com_async_info_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_async_info_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_async_info_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_async_info_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_async_info_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_async_info_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_async_info_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *get_Id)(octans_com_async_info_t *, UINT32 *);
-    HRESULT (STDMETHODCALLTYPE *get_Status)(octans_com_async_info_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *get_ErrorCode)(octans_com_async_info_t *, HRESULT *);
-    HRESULT (STDMETHODCALLTYPE *Cancel)(octans_com_async_info_t *);
-    HRESULT (STDMETHODCALLTYPE *Close)(octans_com_async_info_t *);
-} octans_com_async_info_vtbl_t;
-struct octans_com_async_info { const octans_com_async_info_vtbl_t *v; };
+typedef struct battscope_com_async_info battscope_com_async_info_t;
+typedef struct battscope_com_async_info_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_async_info_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_async_info_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_async_info_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_async_info_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_async_info_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_async_info_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *get_Id)(battscope_com_async_info_t *, UINT32 *);
+    HRESULT (STDMETHODCALLTYPE *get_Status)(battscope_com_async_info_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *get_ErrorCode)(battscope_com_async_info_t *, HRESULT *);
+    HRESULT (STDMETHODCALLTYPE *Cancel)(battscope_com_async_info_t *);
+    HRESULT (STDMETHODCALLTYPE *Close)(battscope_com_async_info_t *);
+} battscope_com_async_info_vtbl_t;
+struct battscope_com_async_info { const battscope_com_async_info_vtbl_t *v; };
 
-typedef struct octans_com_async_op octans_com_async_op_t;
-typedef struct octans_com_async_op_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_async_op_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_async_op_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_async_op_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_async_op_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_async_op_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_async_op_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *put_Completed)(octans_com_async_op_t *, void *);
-    HRESULT (STDMETHODCALLTYPE *get_Completed)(octans_com_async_op_t *, void **);
-    HRESULT (STDMETHODCALLTYPE *GetResults)(octans_com_async_op_t *, void **);
-} octans_com_async_op_vtbl_t;
-struct octans_com_async_op { const octans_com_async_op_vtbl_t *v; };
+typedef struct battscope_com_async_op battscope_com_async_op_t;
+typedef struct battscope_com_async_op_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_async_op_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_async_op_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_async_op_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_async_op_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_async_op_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_async_op_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *put_Completed)(battscope_com_async_op_t *, void *);
+    HRESULT (STDMETHODCALLTYPE *get_Completed)(battscope_com_async_op_t *, void **);
+    HRESULT (STDMETHODCALLTYPE *GetResults)(battscope_com_async_op_t *, void **);
+} battscope_com_async_op_vtbl_t;
+struct battscope_com_async_op { const battscope_com_async_op_vtbl_t *v; };
 
-typedef struct octans_com_bt_cod octans_com_bt_cod_t;
-typedef struct octans_com_bt_cod_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_bt_cod_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_bt_cod_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_bt_cod_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_bt_cod_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_bt_cod_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_bt_cod_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *get_RawValue)(octans_com_bt_cod_t *, UINT32 *);
-} octans_com_bt_cod_vtbl_t;
-struct octans_com_bt_cod { const octans_com_bt_cod_vtbl_t *v; };
+typedef struct battscope_com_bt_cod battscope_com_bt_cod_t;
+typedef struct battscope_com_bt_cod_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_bt_cod_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_bt_cod_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_bt_cod_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_bt_cod_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_bt_cod_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_bt_cod_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *get_RawValue)(battscope_com_bt_cod_t *, UINT32 *);
+} battscope_com_bt_cod_vtbl_t;
+struct battscope_com_bt_cod { const battscope_com_bt_cod_vtbl_t *v; };
 
-typedef struct octans_com_bt_dev octans_com_bt_dev_t;
-typedef struct octans_com_bt_dev_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_bt_dev_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_bt_dev_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_bt_dev_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_bt_dev_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_bt_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_bt_dev_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *get_DeviceId)(octans_com_bt_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *get_HostName)(octans_com_bt_dev_t *, void **);
-    HRESULT (STDMETHODCALLTYPE *get_Name)(octans_com_bt_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *get_ClassOfDevice)(octans_com_bt_dev_t *, octans_com_bt_cod_t **);
-    HRESULT (STDMETHODCALLTYPE *get_SdpRecords)(octans_com_bt_dev_t *, void **);
-    HRESULT (STDMETHODCALLTYPE *get_RfcommServices)(octans_com_bt_dev_t *, void **);
-    HRESULT (STDMETHODCALLTYPE *get_ConnectionStatus)(octans_com_bt_dev_t *, int *);
-} octans_com_bt_dev_vtbl_t;
-struct octans_com_bt_dev { const octans_com_bt_dev_vtbl_t *v; };
+typedef struct battscope_com_bt_dev battscope_com_bt_dev_t;
+typedef struct battscope_com_bt_dev_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_bt_dev_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_bt_dev_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_bt_dev_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_bt_dev_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_bt_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_bt_dev_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *get_DeviceId)(battscope_com_bt_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *get_HostName)(battscope_com_bt_dev_t *, void **);
+    HRESULT (STDMETHODCALLTYPE *get_Name)(battscope_com_bt_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *get_ClassOfDevice)(battscope_com_bt_dev_t *, battscope_com_bt_cod_t **);
+    HRESULT (STDMETHODCALLTYPE *get_SdpRecords)(battscope_com_bt_dev_t *, void **);
+    HRESULT (STDMETHODCALLTYPE *get_RfcommServices)(battscope_com_bt_dev_t *, void **);
+    HRESULT (STDMETHODCALLTYPE *get_ConnectionStatus)(battscope_com_bt_dev_t *, int *);
+} battscope_com_bt_dev_vtbl_t;
+struct battscope_com_bt_dev { const battscope_com_bt_dev_vtbl_t *v; };
 
-typedef struct octans_com_bt_statics octans_com_bt_statics_t;
-typedef struct octans_com_bt_statics_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_bt_statics_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_bt_statics_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_bt_statics_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_bt_statics_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_bt_statics_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_bt_statics_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *FromIdAsync)(octans_com_bt_statics_t *, octans_hstring_t, octans_com_async_op_t **);
-    HRESULT (STDMETHODCALLTYPE *FromHostNameAsync)(octans_com_bt_statics_t *, void *, octans_com_async_op_t **);
-    HRESULT (STDMETHODCALLTYPE *FromBluetoothAddressAsync)(octans_com_bt_statics_t *, UINT64, octans_com_async_op_t **);
-} octans_com_bt_statics_vtbl_t;
-struct octans_com_bt_statics { const octans_com_bt_statics_vtbl_t *v; };
+typedef struct battscope_com_bt_statics battscope_com_bt_statics_t;
+typedef struct battscope_com_bt_statics_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_bt_statics_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_bt_statics_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_bt_statics_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_bt_statics_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_bt_statics_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_bt_statics_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *FromIdAsync)(battscope_com_bt_statics_t *, battscope_hstring_t, battscope_com_async_op_t **);
+    HRESULT (STDMETHODCALLTYPE *FromHostNameAsync)(battscope_com_bt_statics_t *, void *, battscope_com_async_op_t **);
+    HRESULT (STDMETHODCALLTYPE *FromBluetoothAddressAsync)(battscope_com_bt_statics_t *, UINT64, battscope_com_async_op_t **);
+} battscope_com_bt_statics_vtbl_t;
+struct battscope_com_bt_statics { const battscope_com_bt_statics_vtbl_t *v; };
 
-typedef struct octans_com_btle_dev octans_com_btle_dev_t;
-typedef struct octans_com_btle_dev_vtbl {
-    HRESULT (STDMETHODCALLTYPE *QueryInterface)(octans_com_btle_dev_t *, REFIID, void **);
-    ULONG   (STDMETHODCALLTYPE *AddRef)(octans_com_btle_dev_t *);
-    ULONG   (STDMETHODCALLTYPE *Release)(octans_com_btle_dev_t *);
-    HRESULT (STDMETHODCALLTYPE *GetIids)(octans_com_btle_dev_t *, ULONG *, IID **);
-    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(octans_com_btle_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(octans_com_btle_dev_t *, int *);
-    HRESULT (STDMETHODCALLTYPE *get_DeviceId)(octans_com_btle_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *get_Name)(octans_com_btle_dev_t *, octans_hstring_t *);
-    HRESULT (STDMETHODCALLTYPE *get_GattServices)(octans_com_btle_dev_t *, void **);
-    HRESULT (STDMETHODCALLTYPE *get_ConnectionStatus)(octans_com_btle_dev_t *, int *);
-} octans_com_btle_dev_vtbl_t;
-struct octans_com_btle_dev { const octans_com_btle_dev_vtbl_t *v; };
+typedef struct battscope_com_btle_dev battscope_com_btle_dev_t;
+typedef struct battscope_com_btle_dev_vtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(battscope_com_btle_dev_t *, REFIID, void **);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(battscope_com_btle_dev_t *);
+    ULONG   (STDMETHODCALLTYPE *Release)(battscope_com_btle_dev_t *);
+    HRESULT (STDMETHODCALLTYPE *GetIids)(battscope_com_btle_dev_t *, ULONG *, IID **);
+    HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(battscope_com_btle_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(battscope_com_btle_dev_t *, int *);
+    HRESULT (STDMETHODCALLTYPE *get_DeviceId)(battscope_com_btle_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *get_Name)(battscope_com_btle_dev_t *, battscope_hstring_t *);
+    HRESULT (STDMETHODCALLTYPE *get_GattServices)(battscope_com_btle_dev_t *, void **);
+    HRESULT (STDMETHODCALLTYPE *get_ConnectionStatus)(battscope_com_btle_dev_t *, int *);
+} battscope_com_btle_dev_vtbl_t;
+struct battscope_com_btle_dev { const battscope_com_btle_dev_vtbl_t *v; };
 
 typedef struct bt_dyn_apis {
     int loaded;
@@ -224,30 +224,30 @@ static int bt_winrt_query_conn(uint64_t addr, int is_ble, uint32_t *out_cod) {
     const wchar_t *cls_name = is_ble
         ? L"Windows.Devices.Bluetooth.BluetoothLEDevice"
         : L"Windows.Devices.Bluetooth.BluetoothDevice";
-    octans_hstring_header_t hdr;
-    octans_hstring_t hstr = NULL;
+    battscope_hstring_header_t hdr;
+    battscope_hstring_t hstr = NULL;
     if (SUCCEEDED(g_bt_apis.win_str_ref(cls_name, (UINT32)wcslen(cls_name), &hdr, &hstr))) {
-        octans_com_async_op_t *op = NULL;
+        battscope_com_async_op_t *op = NULL;
         if (is_ble) {
             __x_ABI_CWindows_CDevices_CBluetooth_CIBluetoothLEDeviceStatics *st = NULL;
-            if (SUCCEEDED(g_bt_apis.ro_factory(hstr, &OCTANS_IID_IBtLEDevStatics, (void **)&st)) && st) {
+            if (SUCCEEDED(g_bt_apis.ro_factory(hstr, &BATTSCOPE_IID_IBtLEDevStatics, (void **)&st)) && st) {
                 __FIAsyncOperation_1_Windows__CDevices__CBluetooth__CBluetoothLEDevice *le_op = NULL;
                 if (SUCCEEDED(st->lpVtbl->FromBluetoothAddressAsync(st, addr, &le_op))) {
-                    op = (octans_com_async_op_t *)(void *)le_op;
+                    op = (battscope_com_async_op_t *)(void *)le_op;
                 }
                 st->lpVtbl->Release(st);
             }
         } else {
-            octans_com_bt_statics_t *st = NULL;
-            if (SUCCEEDED(g_bt_apis.ro_factory(hstr, &OCTANS_IID_IBtDevStatics, (void **)&st)) && st) {
+            battscope_com_bt_statics_t *st = NULL;
+            if (SUCCEEDED(g_bt_apis.ro_factory(hstr, &BATTSCOPE_IID_IBtDevStatics, (void **)&st)) && st) {
                 st->v->FromBluetoothAddressAsync(st, addr, &op);
                 st->v->Release(st);
             }
         }
 
         if (op) {
-            octans_com_async_info_t *ai = NULL;
-            if (SUCCEEDED(op->v->QueryInterface(op, &OCTANS_IID_IAsyncInfo, (void **)&ai)) && ai) {
+            battscope_com_async_info_t *ai = NULL;
+            if (SUCCEEDED(op->v->QueryInterface(op, &BATTSCOPE_IID_IAsyncInfo, (void **)&ai)) && ai) {
                 int status = 0; /* 0=Started, 1=Completed, 2=Canceled, 3=Error */
                 for (int tries = 0; tries < 100; ++tries) {
                     if (FAILED(ai->v->get_Status(ai, &status)) || status != 0) break;
@@ -258,17 +258,17 @@ static int bt_winrt_query_conn(uint64_t addr, int is_ble, uint32_t *out_cod) {
                     if (SUCCEEDED(op->v->GetResults(op, &raw_dev)) && raw_dev) {
                         int cstatus = -1;
                         if (is_ble) {
-                            octans_com_btle_dev_t *le = (octans_com_btle_dev_t *)raw_dev;
+                            battscope_com_btle_dev_t *le = (battscope_com_btle_dev_t *)raw_dev;
                             if (SUCCEEDED(le->v->get_ConnectionStatus(le, &cstatus))) {
                                 conn = (cstatus == 1) ? 1 : 0;
                             }
                         } else {
-                            octans_com_bt_dev_t *cl = (octans_com_bt_dev_t *)raw_dev;
+                            battscope_com_bt_dev_t *cl = (battscope_com_bt_dev_t *)raw_dev;
                             if (SUCCEEDED(cl->v->get_ConnectionStatus(cl, &cstatus))) {
                                 conn = (cstatus == 1) ? 1 : 0;
                             }
                             if (out_cod && *out_cod == 0u) {
-                                octans_com_bt_cod_t *cod_obj = NULL;
+                                battscope_com_bt_cod_t *cod_obj = NULL;
                                 if (SUCCEEDED(cl->v->get_ClassOfDevice(cl, &cod_obj)) && cod_obj) {
                                     UINT32 raw_cod = 0;
                                     if (SUCCEEDED(cod_obj->v->get_RawValue(cod_obj, &raw_cod))) {
@@ -371,7 +371,7 @@ static int copy_hex12(const wchar_t *p, char out_mac[16]) {
     return 1;
 }
 
-int octans_bt_extract_mac(const wchar_t *inst_id, char out_mac[16]) {
+int battscope_bt_extract_mac(const wchar_t *inst_id, char out_mac[16]) {
     if (!out_mac) return 0;
     out_mac[0] = '\0';
     if (!inst_id || !inst_id[0]) return 0;
@@ -408,7 +408,7 @@ int octans_bt_extract_mac(const wchar_t *inst_id, char out_mac[16]) {
     return 0;
 }
 
-int octans_bt_is_live_connected(int winrt_conn,
+int battscope_bt_is_live_connected(int winrt_conn,
                                 int classic_conn,
                                 int pnp_conn,
                                 int battery_val) {
@@ -448,7 +448,7 @@ static int name_is_earbuds(const wchar_t *name) {
     return 0;
 }
 
-octans_device_kind_t octans_bt_infer_kind(const wchar_t *name,
+battscope_device_kind_t battscope_bt_infer_kind(const wchar_t *name,
                                           uint32_t class_of_device,
                                           int is_handsfree,
                                           int has_audio_service) {
@@ -459,70 +459,70 @@ octans_device_kind_t octans_bt_infer_kind(const wchar_t *name,
         if (major == 5u) { /* Peripheral */
             uint32_t low = minor & 0x0Fu;
             uint32_t hi = minor >> 4;
-            if (low == 1u || low == 2u) return OCTANS_DEV_GAMEPAD;
-            if (hi == 2u) return OCTANS_DEV_MOUSE;
-            if (hi == 1u || hi == 3u) return OCTANS_DEV_KEYBOARD;
+            if (low == 1u || low == 2u) return BATTSCOPE_DEV_GAMEPAD;
+            if (hi == 2u) return BATTSCOPE_DEV_MOUSE;
+            if (hi == 1u || hi == 3u) return BATTSCOPE_DEV_KEYBOARD;
         } else if (major == 4u) { /* Audio/Video */
-            if (minor == 5u) return OCTANS_DEV_SPEAKER;
+            if (minor == 5u) return BATTSCOPE_DEV_SPEAKER;
             if (minor == 1u || minor == 2u || minor == 6u) {
-                if (name && name_is_earbuds(name)) return OCTANS_DEV_EARBUDS;
-                return OCTANS_DEV_HEADSET;
+                if (name && name_is_earbuds(name)) return BATTSCOPE_DEV_EARBUDS;
+                return BATTSCOPE_DEV_HEADSET;
             }
         }
     }
 
     /* 2. Device name heuristics (table-driven for compact code size) */
     if (name && name[0]) {
-        if (name_is_earbuds(name)) return OCTANS_DEV_EARBUDS;
+        if (name_is_earbuds(name)) return BATTSCOPE_DEV_EARBUDS;
         static const struct { const wchar_t *kw; uint8_t kind; } kKw[] = {
-            {L"xbox", OCTANS_DEV_GAMEPAD}, {L"controller", OCTANS_DEV_GAMEPAD},
-            {L"gamepad", OCTANS_DEV_GAMEPAD}, {L"dualsense", OCTANS_DEV_GAMEPAD},
-            {L"dualshock", OCTANS_DEV_GAMEPAD}, {L"joy-con", OCTANS_DEV_GAMEPAD},
-            {L"joycon", OCTANS_DEV_GAMEPAD}, {L"joystick", OCTANS_DEV_GAMEPAD},
-            {L"8bitdo", OCTANS_DEV_GAMEPAD}, {L"gamesir", OCTANS_DEV_GAMEPAD},
-            {L"flydigi", OCTANS_DEV_GAMEPAD}, {L"beitong", OCTANS_DEV_GAMEPAD},
-            {L"手柄", OCTANS_DEV_GAMEPAD},
-            {L"mouse", OCTANS_DEV_MOUSE}, {L"mice", OCTANS_DEV_MOUSE},
-            {L"mx master", OCTANS_DEV_MOUSE}, {L"mx anywhere", OCTANS_DEV_MOUSE},
-            {L"mx vertical", OCTANS_DEV_MOUSE}, {L"deathadder", OCTANS_DEV_MOUSE},
-            {L"viper", OCTANS_DEV_MOUSE}, {L"basilisk", OCTANS_DEV_MOUSE},
-            {L"orochi", OCTANS_DEV_MOUSE}, {L"superlight", OCTANS_DEV_MOUSE},
-            {L"鼠标", OCTANS_DEV_MOUSE},
-            {L"keyboard", OCTANS_DEV_KEYBOARD}, {L"keychron", OCTANS_DEV_KEYBOARD},
-            {L"mx keys", OCTANS_DEV_KEYBOARD}, {L"k380", OCTANS_DEV_KEYBOARD},
-            {L"k780", OCTANS_DEV_KEYBOARD}, {L"nuphy", OCTANS_DEV_KEYBOARD},
-            {L"kzzi", OCTANS_DEV_KEYBOARD}, {L"jamesdonkey", OCTANS_DEV_KEYBOARD},
-            {L"hhkb", OCTANS_DEV_KEYBOARD}, {L"键盘", OCTANS_DEV_KEYBOARD},
-            {L"speaker", OCTANS_DEV_SPEAKER}, {L"soundlink", OCTANS_DEV_SPEAKER},
-            {L"soundbar", OCTANS_DEV_SPEAKER}, {L"音箱", OCTANS_DEV_SPEAKER},
-            {L"音响", OCTANS_DEV_SPEAKER},
-            {L"stylus", OCTANS_DEV_STYLUS}, {L"pencil", OCTANS_DEV_STYLUS},
-            {L"surface pen", OCTANS_DEV_STYLUS}, {L"s pen", OCTANS_DEV_STYLUS},
-            {L"触控笔", OCTANS_DEV_STYLUS},
-            {L"headset", OCTANS_DEV_HEADSET}, {L"headphone", OCTANS_DEV_HEADSET},
-            {L"ikf", OCTANS_DEV_HEADSET}, {L"wh-1000", OCTANS_DEV_HEADSET},
-            {L"qc35", OCTANS_DEV_HEADSET}, {L"qc45", OCTANS_DEV_HEADSET},
-            {L"arctis", OCTANS_DEV_HEADSET}, {L"barracuda", OCTANS_DEV_HEADSET},
-            {L"virtuoso", OCTANS_DEV_HEADSET}, {L"hs80", OCTANS_DEV_HEADSET},
-            {L"耳机", OCTANS_DEV_HEADSET},
+            {L"xbox", BATTSCOPE_DEV_GAMEPAD}, {L"controller", BATTSCOPE_DEV_GAMEPAD},
+            {L"gamepad", BATTSCOPE_DEV_GAMEPAD}, {L"dualsense", BATTSCOPE_DEV_GAMEPAD},
+            {L"dualshock", BATTSCOPE_DEV_GAMEPAD}, {L"joy-con", BATTSCOPE_DEV_GAMEPAD},
+            {L"joycon", BATTSCOPE_DEV_GAMEPAD}, {L"joystick", BATTSCOPE_DEV_GAMEPAD},
+            {L"8bitdo", BATTSCOPE_DEV_GAMEPAD}, {L"gamesir", BATTSCOPE_DEV_GAMEPAD},
+            {L"flydigi", BATTSCOPE_DEV_GAMEPAD}, {L"beitong", BATTSCOPE_DEV_GAMEPAD},
+            {L"手柄", BATTSCOPE_DEV_GAMEPAD},
+            {L"mouse", BATTSCOPE_DEV_MOUSE}, {L"mice", BATTSCOPE_DEV_MOUSE},
+            {L"mx master", BATTSCOPE_DEV_MOUSE}, {L"mx anywhere", BATTSCOPE_DEV_MOUSE},
+            {L"mx vertical", BATTSCOPE_DEV_MOUSE}, {L"deathadder", BATTSCOPE_DEV_MOUSE},
+            {L"viper", BATTSCOPE_DEV_MOUSE}, {L"basilisk", BATTSCOPE_DEV_MOUSE},
+            {L"orochi", BATTSCOPE_DEV_MOUSE}, {L"superlight", BATTSCOPE_DEV_MOUSE},
+            {L"鼠标", BATTSCOPE_DEV_MOUSE},
+            {L"keyboard", BATTSCOPE_DEV_KEYBOARD}, {L"keychron", BATTSCOPE_DEV_KEYBOARD},
+            {L"mx keys", BATTSCOPE_DEV_KEYBOARD}, {L"k380", BATTSCOPE_DEV_KEYBOARD},
+            {L"k780", BATTSCOPE_DEV_KEYBOARD}, {L"nuphy", BATTSCOPE_DEV_KEYBOARD},
+            {L"kzzi", BATTSCOPE_DEV_KEYBOARD}, {L"jamesdonkey", BATTSCOPE_DEV_KEYBOARD},
+            {L"hhkb", BATTSCOPE_DEV_KEYBOARD}, {L"键盘", BATTSCOPE_DEV_KEYBOARD},
+            {L"speaker", BATTSCOPE_DEV_SPEAKER}, {L"soundlink", BATTSCOPE_DEV_SPEAKER},
+            {L"soundbar", BATTSCOPE_DEV_SPEAKER}, {L"音箱", BATTSCOPE_DEV_SPEAKER},
+            {L"音响", BATTSCOPE_DEV_SPEAKER},
+            {L"stylus", BATTSCOPE_DEV_STYLUS}, {L"pencil", BATTSCOPE_DEV_STYLUS},
+            {L"surface pen", BATTSCOPE_DEV_STYLUS}, {L"s pen", BATTSCOPE_DEV_STYLUS},
+            {L"触控笔", BATTSCOPE_DEV_STYLUS},
+            {L"headset", BATTSCOPE_DEV_HEADSET}, {L"headphone", BATTSCOPE_DEV_HEADSET},
+            {L"ikf", BATTSCOPE_DEV_HEADSET}, {L"wh-1000", BATTSCOPE_DEV_HEADSET},
+            {L"qc35", BATTSCOPE_DEV_HEADSET}, {L"qc45", BATTSCOPE_DEV_HEADSET},
+            {L"arctis", BATTSCOPE_DEV_HEADSET}, {L"barracuda", BATTSCOPE_DEV_HEADSET},
+            {L"virtuoso", BATTSCOPE_DEV_HEADSET}, {L"hs80", BATTSCOPE_DEV_HEADSET},
+            {L"耳机", BATTSCOPE_DEV_HEADSET},
         };
         for (size_t i = 0; i < sizeof(kKw) / sizeof(kKw[0]); ++i) {
-            if (contains_nocase(name, kKw[i].kw)) return (octans_device_kind_t)kKw[i].kind;
+            if (contains_nocase(name, kKw[i].kw)) return (battscope_device_kind_t)kKw[i].kind;
         }
     }
 
     /* 3. Audio profile fallback */
     if (is_handsfree || has_audio_service) {
-        return OCTANS_DEV_HEADSET;
+        return BATTSCOPE_DEV_HEADSET;
     }
-    return OCTANS_DEV_OTHER;
+    return BATTSCOPE_DEV_OTHER;
 }
 
 /* ============================================================================
  * MAC-aggregated PnP enumeration + live connection filtering
  * ============================================================================ */
 
-#define OCTANS_BT_MAX_GROUPS 64
+#define BATTSCOPE_BT_MAX_GROUPS 64
 
 typedef struct bt_pnp_group {
     char mac[16];
@@ -558,7 +558,7 @@ static bt_pnp_group_t *find_or_add_group(bt_pnp_group_t *groups,
             }
         }
     }
-    if (*gcount >= OCTANS_BT_MAX_GROUPS) return NULL;
+    if (*gcount >= BATTSCOPE_BT_MAX_GROUPS) return NULL;
     bt_pnp_group_t *g = &groups[(*gcount)++];
     memset(g, 0, sizeof(*g));
     if (mac && mac[0]) {
@@ -579,7 +579,7 @@ static void read_devnode_name(HDEVINFO hdev, SP_DEVINFO_DATA *info, wchar_t out[
     out[63] = L'\0';
 }
 
-static int find_out_dup(const octans_bt_battery_t *arr,
+static int find_out_dup(const battscope_bt_battery_t *arr,
                         size_t count,
                         const char *mac,
                         const wchar_t *clean_name) {
@@ -593,10 +593,10 @@ static int find_out_dup(const octans_bt_battery_t *arr,
     return -1;
 }
 
-size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
+size_t battscope_bt_enumerate(battscope_bt_battery_t *out, size_t max_count) {
     if (!out || max_count == 0) return 0;
 
-    bt_pnp_group_t *groups = (bt_pnp_group_t *)calloc(OCTANS_BT_MAX_GROUPS, sizeof(*groups));
+    bt_pnp_group_t *groups = (bt_pnp_group_t *)calloc(BATTSCOPE_BT_MAX_GROUPS, sizeof(*groups));
     if (!groups) return 0;
     size_t gcount = 0;
 
@@ -607,8 +607,8 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
     } passes[4] = {
         {NULL, NULL, DIGCF_ALLCLASSES | DIGCF_PRESENT},
         {NULL, L"BTHENUM", DIGCF_PRESENT},
-        {&OCTANS_GUID_DEVCLASS_SYSTEM, NULL, DIGCF_PRESENT},
-        {&OCTANS_GUID_DEVCLASS_BLUETOOTH, NULL, DIGCF_PRESENT},
+        {&BATTSCOPE_GUID_DEVCLASS_SYSTEM, NULL, DIGCF_PRESENT},
+        {&BATTSCOPE_GUID_DEVCLASS_BLUETOOTH, NULL, DIGCF_PRESENT},
     };
 
     for (int p = 0; p < 4; ++p) {
@@ -630,13 +630,13 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
             if (!contains_nocase(inst_id, L"BTH")) continue;
 
             char mac[16];
-            octans_bt_extract_mac(inst_id, mac);
+            battscope_bt_extract_mac(inst_id, mac);
 
             DEVPROPTYPE ptype = 0;
             uint8_t bat_val = 0;
             DWORD need = 0;
             BOOL has_bat = SetupDiGetDevicePropertyW(
-                hdev, &info, &OCTANS_DEVPKEY_BT_BATTERY, &ptype, &bat_val, 1, &need, 0);
+                hdev, &info, &BATTSCOPE_DEVPKEY_BT_BATTERY, &ptype, &bat_val, 1, &need, 0);
             int got_bat = (has_bat && ptype == DEVPROP_TYPE_BYTE) ? 1 : 0;
 
             /* Skip non-MAC nodes unless they directly carry DEVPKEY_Bluetooth_Battery */
@@ -663,7 +663,7 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
             uint8_t cval = 0;
             DWORD cneed = 0;
             if (SetupDiGetDevicePropertyW(
-                    hdev, &info, &OCTANS_DEVPKEY_AEP_IS_CONNECTED, &ctype, &cval, 1, &cneed, 0) &&
+                    hdev, &info, &BATTSCOPE_DEVPKEY_AEP_IS_CONNECTED, &ctype, &cval, 1, &cneed, 0) &&
                 ctype == DEVPROP_TYPE_BOOLEAN) {
                 g->has_pnp_conn = 1;
                 if (cval != 0) g->pnp_connected = 1;
@@ -675,7 +675,7 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
                 uint32_t cod_val = 0;
                 DWORD cod_need = 0;
                 if (SetupDiGetDevicePropertyW(
-                        hdev, &info, &OCTANS_DEVPKEY_BT_COD, &cod_type,
+                        hdev, &info, &BATTSCOPE_DEVPKEY_BT_COD, &cod_type,
                         (PBYTE)&cod_val, sizeof(cod_val), &cod_need, 0) &&
                     cod_type == DEVPROP_TYPE_UINT32 && cod_val != 0u) {
                     g->class_of_device = cod_val;
@@ -749,7 +749,7 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
             }
         }
 
-        if (!octans_bt_is_live_connected(winrt_conn, classic_conn, pnp_conn, g->battery_val)) {
+        if (!battscope_bt_is_live_connected(winrt_conn, classic_conn, pnp_conn, g->battery_val)) {
             continue;
         }
 
@@ -759,7 +759,7 @@ size_t octans_bt_enumerate(octans_bt_battery_t *out, size_t max_count) {
 
         if (find_out_dup(out, count, g->mac, display_name) >= 0) continue;
 
-        octans_bt_battery_t item;
+        battscope_bt_battery_t item;
         memset(&item, 0, sizeof(item));
         wcsncpy(item.instance_id, g->batt_inst_id, 127);
         item.instance_id[127] = L'\0';

@@ -23,7 +23,7 @@ static uint64_t fnv1a_update_wstr(uint64_t h, const wchar_t *s) {
     return h;
 }
 
-int octans_hotplug_changed(octans_hotplug_snapshot_t *prev) {
+int battscope_hotplug_changed(battscope_hotplug_snapshot_t *prev) {
     if (!prev) return 1;
 
     GUID hid_guid;

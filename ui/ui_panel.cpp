@@ -7,7 +7,7 @@
 #include <mmsystem.h>
 #include <stdio.h>
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr UINT_PTR TIMER_ANIM      = 1;
 static constexpr UINT_PTR TIMER_HOVER     = 2;
@@ -265,7 +265,7 @@ static bool EnsureDirectWriteResources() {
         DWRITE_TEXT_ALIGNMENT align,
         bool ellipsis
     ) {
-        CreateOctansTextFormat(
+        CreateBattScopeTextFormat(
             g_panel.dwrite_factory.Get(),
             weight,
             size,
@@ -609,42 +609,42 @@ static void ApplyWindowBoundsForAnim() {
     );
 }
 
-static const wchar_t *FormatConnShort(octans_conn_kind_t c) {
+static const wchar_t *FormatConnShort(battscope_conn_kind_t c) {
     switch (c) {
-        case OCTANS_CONN_DONGLE_24G: return L"2.4G";
-        case OCTANS_CONN_BLUETOOTH:  return L"\u84dd\u7259";
-        case OCTANS_CONN_WIRED:      return L"\u6709\u7ebf";
-        case OCTANS_CONN_NEARLINK:   return L"\u661f\u95ea";
+        case BATTSCOPE_CONN_DONGLE_24G: return L"2.4G";
+        case BATTSCOPE_CONN_BLUETOOTH:  return L"\u84dd\u7259";
+        case BATTSCOPE_CONN_WIRED:      return L"\u6709\u7ebf";
+        case BATTSCOPE_CONN_NEARLINK:   return L"\u661f\u95ea";
         default:                     return L"";
     }
 }
 
-static void FormatSubLabel(const octans_device_view_t &d, wchar_t *buf, size_t cap, int *semantic_kind) {
+static void FormatSubLabel(const battscope_device_view_t &d, wchar_t *buf, size_t cap, int *semantic_kind) {
     /* semantic_kind: 0=neutral, 1=low(red), 2=charging/full(green), 3=muted */
     *semantic_kind = 0;
     const wchar_t *conn = FormatConnShort(d.conn);
 
-    if (d.power_state == OCTANS_PWR_OFFLINE) {
+    if (d.power_state == BATTSCOPE_PWR_OFFLINE) {
         *semantic_kind = 3;
         _snwprintf(buf, cap - 1, L"\u79bb\u7ebf");
         buf[cap - 1] = L'\0';
         return;
     }
-    if (d.power_state == OCTANS_PWR_SLEEPING) {
+    if (d.power_state == BATTSCOPE_PWR_SLEEPING) {
         *semantic_kind = 3;
         if (conn[0]) _snwprintf(buf, cap - 1, L"%ls \u00b7 \u4f11\u7720", conn);
         else _snwprintf(buf, cap - 1, L"\u4f11\u7720");
         buf[cap - 1] = L'\0';
         return;
     }
-    if (d.power_state == OCTANS_PWR_CHARGING) {
+    if (d.power_state == BATTSCOPE_PWR_CHARGING) {
         *semantic_kind = 2;
         if (conn[0]) _snwprintf(buf, cap - 1, L"%ls \u00b7 \u5145\u7535\u4e2d", conn);
         else _snwprintf(buf, cap - 1, L"\u5145\u7535\u4e2d");
         buf[cap - 1] = L'\0';
         return;
     }
-    if (d.power_state == OCTANS_PWR_FULL) {
+    if (d.power_state == BATTSCOPE_PWR_FULL) {
         *semantic_kind = 2;
         if (conn[0]) _snwprintf(buf, cap - 1, L"%ls \u00b7 \u5df2\u5145\u6ee1", conn);
         else _snwprintf(buf, cap - 1, L"\u5df2\u5145\u6ee1");
@@ -674,7 +674,7 @@ static void FormatSubLabel(const octans_device_view_t &d, wchar_t *buf, size_t c
     }
 }
 
-static void FormatTooltipDetail(const octans_device_view_t &d, wchar_t *buf, size_t cap) {
+static void FormatTooltipDetail(const battscope_device_view_t &d, wchar_t *buf, size_t cap) {
     buf[0] = L'\0';
     size_t pos = 0;
     auto append = [&](const wchar_t *s) {
@@ -869,12 +869,12 @@ static void RenderPanel(HDC paint_dc = nullptr) {
     set_bg_col(pal.panel_outer_border);
     ctx->DrawRoundedRectangle(MakeRoundedRect(outer_rc, kPanelRadius - 0.5f, kPanelRadius - 0.5f), brush.Get(), 1.0f);
 
-    /* 2. Minimal Header: Octans Vector Wordmark + "· N 台设备" + Refresh / More icon buttons */
+    /* 2. Minimal Header: BattScope Vector Wordmark + "· N 台设备" + Refresh / More icon buttons */
     float header_top = kPanelPadTop;
     float header_bot = header_top + kHeaderH;
 
     D2D1_RECT_F wm_rc = MakeRect(kPanelPadX, header_top + 2.5f, kPanelPadX + 76.0f, header_top + 23.5f);
-    DrawOctansWordmark(
+    DrawBattScopeWordmark(
         g_panel.d2d_factory.Get(),
         ctx,
         wm_rc,
@@ -990,7 +990,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
             float empty_a = cards_vis;
             float cx = (g_panel.grid_hit_rc.left + g_panel.grid_hit_rc.right) * 0.5f;
             float cy = g_panel.grid_hit_rc.top + ((st.demo_hooks.on_action != nullptr) ? 40.0f : 33.0f);
-            DrawOctansLogo(
+            DrawBattScopeLogo(
                 g_panel.d2d_factory.Get(),
                 ctx,
                 cx, cy,
@@ -1010,7 +1010,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                 D2D1_RECT_F br = g_panel.discover_btn_rc;
                 D2D1_ROUNDED_RECT drr = MakeRoundedRect(br, 14.0f, 14.0f);
 
-                /* Refined Apple/Octans frosted tinted pill (light & airy, never heavy) */
+                /* Refined Apple/BattScope frosted tinted pill (light & airy, never heavy) */
                 D2D1_COLOR_F accent = st.is_dark ? HexColor(0x34D399, 1.0f) : HexColor(0x059669, 1.0f);
                 D2D1_COLOR_F bg = st.is_dark
                     ? (hov ? HexColor(0x34D399, 0.18f) : MakeColor(1.0f, 1.0f, 1.0f, 0.085f))
@@ -1051,7 +1051,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
         }
     } else if (cards_vis > 0.01f) {
         for (size_t i = 0; i < st.device_count && i < MAX_DEVICES; ++i) {
-            const octans_device_view_t &d = st.devices[i];
+            const battscope_device_view_t &d = st.devices[i];
             const D2D1_RECT_F &cr = g_panel.card_rects[i];
             if (need_grid_clip && (cr.bottom < g_panel.grid_clip_rc.top - 4.0f || cr.top > g_panel.grid_clip_rc.bottom + 4.0f)) {
                 continue;
@@ -1113,7 +1113,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                 }
             }
 
-            /* Battery Visual Widget — adapts smoothly to Octans / Nebula / Pulsar */
+            /* Battery Visual Widget — adapts smoothly to BattScope / Nebula / Pulsar */
             float cx = card_cx;
             float ring_cy = cr.top + 39.0f;
             float ring_r = 25.5f;
@@ -1127,8 +1127,8 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                 ctx->DrawEllipse(MakeEllipse(cx, ring_cy, halo_r, halo_r), brush.Get(), 2.2f * pulse);
             }
 
-            if (card_style == TRAY_STYLE_OCTANS) {
-                /* Scheme 1 (Octans, Default): Translucent 3-stop gradient liquid silhouette + gentle dual-layer wave */
+            if (card_style == TRAY_STYLE_BATTSCOPE) {
+                /* Scheme 1 (BattScope, Default): Translucent 3-stop gradient liquid silhouette + gentle dual-layer wave */
                 LiquidGradientColors lc = GetDeviceLiquidColors(d, pal);
                 float ca = content_alpha * card_alpha;
                 float wave_t = IsDeviceMuted(d) ? -1.0f : (g_panel.liquid_wave_sec + static_cast<float>(i) * 0.85f);
@@ -1147,7 +1147,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                     ca
                 );
 
-                if (d.power_state == OCTANS_PWR_CHARGING || d.power_state == OCTANS_PWR_FULL) {
+                if (d.power_state == BATTSCOPE_PWR_CHARGING || d.power_state == BATTSCOPE_PWR_FULL) {
                     float bx = cx + 19.0f;
                     float by = ring_cy + 18.0f;
                     float br = 8.2f;
@@ -1190,7 +1190,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                     false
                 );
 
-                if (d.power_state == OCTANS_PWR_CHARGING || d.power_state == OCTANS_PWR_FULL) {
+                if (d.power_state == BATTSCOPE_PWR_CHARGING || d.power_state == BATTSCOPE_PWR_FULL) {
                     float bx = cx;
                     float by = ring_cy + 23.0f;
                     float br = 7.8f;
@@ -1215,7 +1215,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                         ring_r,
                         ring_stroke,
                         frac,
-                        (d.power_state == OCTANS_PWR_CHARGING)
+                        (d.power_state == BATTSCOPE_PWR_CHARGING)
                     );
                 }
 
@@ -1230,7 +1230,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                     false
                 );
 
-                if (d.power_state == OCTANS_PWR_CHARGING || d.power_state == OCTANS_PWR_FULL) {
+                if (d.power_state == BATTSCOPE_PWR_CHARGING || d.power_state == BATTSCOPE_PWR_FULL) {
                     float bx = cx;
                     float by = ring_cy + ring_r;
                     float br = 8.2f;
@@ -1243,7 +1243,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
 
             /* Percentage (20pt SemiBold Tabular Figures) */
             wchar_t pct_buf[16] = {};
-            if (d.power_state == OCTANS_PWR_OFFLINE || d.battery_percent < 0) {
+            if (d.power_state == BATTSCOPE_PWR_OFFLINE || d.battery_percent < 0) {
                 wcscpy(pct_buf, L"--");
             } else if (d.is_estimated) {
                 _snwprintf(pct_buf, 15, L"~%d%%", static_cast<int>(roundf(g_panel.anims[i].display_pct)));
@@ -1268,7 +1268,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
             if (sem_kind == 1) {
                 set_card_col(pal.ring_low, 0.94f);
             } else if (sem_kind == 2) {
-                set_card_col((card_style == TRAY_STYLE_OCTANS && d.power_state == OCTANS_PWR_CHARGING)
+                set_card_col((card_style == TRAY_STYLE_BATTSCOPE && d.power_state == BATTSCOPE_PWR_CHARGING)
                     ? (st.is_dark ? HexColor(0x38BDF8, 1.0f) : HexColor(0x0284C7, 1.0f))
                     : pal.ring_charging, 0.94f);
             } else if (sem_kind == 3) {
@@ -1386,7 +1386,7 @@ static void RenderPanel(HDC paint_dc = nullptr) {
                             g_panel.tooltip_t > 0.02f);
 
         if (show_detail) {
-            const octans_device_view_t &td = st.devices[g_panel.tooltip_card];
+            const battscope_device_view_t &td = st.devices[g_panel.tooltip_card];
             wchar_t tip_text[160] = {};
             FormatTooltipDetail(td, tip_text, 160);
             set_col(pal.text_primary, ClampF(g_panel.tooltip_t, 0.0f, 1.0f) * 0.92f);
@@ -1636,11 +1636,11 @@ static void StepAnimations() {
         }
     }
 
-    /* 6. Gentle flowing dual-layer water wave for Octans (default liquid) style while panel is open */
+    /* 6. Gentle flowing dual-layer water wave for BattScope (default liquid) style while panel is open */
     bool liquid_wave_active = false;
     if (st.device_count > 0 && st.scan_phase == SCAN_IDLE) {
         for (size_t i = 0; i < st.device_count && i < MAX_DEVICES; ++i) {
-            if (GetEffectiveDeviceStyle(st, st.devices[i].id) == TRAY_STYLE_OCTANS &&
+            if (GetEffectiveDeviceStyle(st, st.devices[i].id) == TRAY_STYLE_BATTSCOPE &&
                 !IsDeviceMuted(st.devices[i]) && st.devices[i].battery_percent > 0 && st.devices[i].battery_percent < 100) {
                 liquid_wave_active = true;
                 break;
@@ -1999,7 +1999,7 @@ static void RandomizeScanAnimVariant() {
 }
 
 bool PanelInit() {
-    static const wchar_t *kPanelClass = L"OctansFlyoutWnd";
+    static const wchar_t *kPanelClass = L"BattScopeFlyoutWnd";
     HINSTANCE hinst = GetModuleHandleW(nullptr);
 
     WNDCLASSEXW wc = {};
@@ -2016,7 +2016,7 @@ bool PanelInit() {
     g_panel.hwnd = CreateWindowExW(
         WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
         kPanelClass,
-        L"Octans",
+        L"BattScope",
         WS_POPUP,
         0, 0, 342, 338,
         nullptr,
@@ -2128,7 +2128,7 @@ bool PanelIsVisible() {
     return g_panel.want_visible && g_panel.hwnd && IsWindowVisible(g_panel.hwnd);
 }
 
-void PanelOnDevicesChanged(const octans_device_view_t *devices, size_t count) {
+void PanelOnDevicesChanged(const battscope_device_view_t *devices, size_t count) {
     if (count > MAX_DEVICES) count = MAX_DEVICES;
 
     /* Preserve smooth animation progress by matching device IDs across snapshots */
@@ -2204,13 +2204,13 @@ void PanelOnStyleChanged() {
     if (PanelIsVisible()) {
         RenderPanel();
         const UiState &st = GetState();
-        bool any_octans = (st.tray_style == TRAY_STYLE_OCTANS);
-        for (size_t i = 0; !any_octans && i < st.device_count && i < MAX_DEVICES; ++i) {
-            if (GetEffectiveDeviceStyle(st, st.devices[i].id) == TRAY_STYLE_OCTANS) {
-                any_octans = true;
+        bool any_battscope = (st.tray_style == TRAY_STYLE_BATTSCOPE);
+        for (size_t i = 0; !any_battscope && i < st.device_count && i < MAX_DEVICES; ++i) {
+            if (GetEffectiveDeviceStyle(st, st.devices[i].id) == TRAY_STYLE_BATTSCOPE) {
+                any_battscope = true;
             }
         }
-        if (any_octans) {
+        if (any_battscope) {
             StartAnimTimer(false);
         }
     }
@@ -2297,4 +2297,4 @@ HWND PanelGetHwnd() {
     return g_panel.hwnd;
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

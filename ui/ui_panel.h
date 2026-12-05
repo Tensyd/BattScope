@@ -1,9 +1,9 @@
-#ifndef OCTANS_UI_PANEL_H
-#define OCTANS_UI_PANEL_H
+#ifndef BATTSCOPE_UI_PANEL_H
+#define BATTSCOPE_UI_PANEL_H
 
 #include "ui_internal.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 bool PanelInit();
 void PanelShutdown();
@@ -18,12 +18,12 @@ void PanelHide();
 bool PanelIsVisible();
 
 /* Update device list and smoothly animate battery ring transitions. */
-void PanelOnDevicesChanged(const octans_device_view_t *devices, size_t count);
+void PanelOnDevicesChanged(const battscope_device_view_t *devices, size_t count);
 
 /* Update pinned device visual indicator immediately. */
 void PanelOnPinnedChanged();
 
-/* Update display style (Octans / Nebula / Pulsar) immediately. */
+/* Update display style (BattScope / Nebula / Pulsar) immediately. */
 void PanelOnStyleChanged();
 
 /* Update scanning animation state immediately. */
@@ -41,6 +41,6 @@ void PanelOnRefreshCompleted();
 
 HWND PanelGetHwnd();
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */
 
-#endif /* OCTANS_UI_PANEL_H */
+#endif /* BATTSCOPE_UI_PANEL_H */

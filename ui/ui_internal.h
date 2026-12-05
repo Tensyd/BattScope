@@ -1,5 +1,5 @@
-#ifndef OCTANS_UI_INTERNAL_H
-#define OCTANS_UI_INTERNAL_H
+#ifndef BATTSCOPE_UI_INTERNAL_H
+#define BATTSCOPE_UI_INTERNAL_H
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -28,9 +28,9 @@
 #include <string.h>
 #include <math.h>
 
-#include "octans_ui_api.h"
+#include "battscope_ui_api.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 /* Fixed-size capacity — zero dynamic heap churn on hot UI updates. */
 static constexpr size_t MAX_DEVICES = 16;
@@ -44,7 +44,7 @@ static constexpr UINT WM_APP_THEME_CHANGED    = WM_APP + 14;
 static constexpr UINT WM_APP_BG_UPDATE_DONE   = WM_APP + 15;
 
 enum TrayStyle : uint8_t {
-    TRAY_STYLE_OCTANS = 0, /* Scheme 1 (Default): Liquid silhouette fill with 3-stop gradient (+ flowing wave in panel) */
+    TRAY_STYLE_BATTSCOPE = 0, /* Scheme 1 (Default): Liquid silhouette fill with 3-stop gradient (+ flowing wave in panel) */
     TRAY_STYLE_NEBULA = 1, /* Scheme 2: Classic circular battery ring + sleek outline icons */
     TRAY_STYLE_PULSAR = 2  /* Scheme 3: 12-segment precision dial (panel) + bold icon with bottom digits (tray) */
 };
@@ -261,7 +261,7 @@ static inline void DisableWindowIme(HWND hwnd) {
     }
 }
 
-/* Ask Windows memory manager to trim cold working-set pages while Octans rests silently in the tray. */
+/* Ask Windows memory manager to trim cold working-set pages while BattScope rests silently in the tray. */
 static inline void TrimIdleWorkingSet() {
     SetProcessWorkingSetSizeEx(
         GetCurrentProcess(),
@@ -271,7 +271,7 @@ static inline void TrimIdleWorkingSet() {
     );
 }
 
-/* Optional internal hook for standalone demo_main.cpp (never exposed in octans_ui_api.h). */
+/* Optional internal hook for standalone demo_main.cpp (never exposed in battscope_ui_api.h). */
 struct DemoMenuHooks {
     void (*on_action)(int action_id, void *user_ctx); /* 1=drain/charge, 2=toggle_chg, 3=toggle_theme, 4=cycle_count */
     bool (*handle_key)(WPARAM vk, void *user_ctx);
@@ -298,7 +298,7 @@ struct UiState {
     uint64_t scan_completed_ms = 0;
     bool refresh_pending = false;
     uint64_t last_inactive_hide_ms = 0;
-    TrayStyle tray_style = TRAY_STYLE_OCTANS;
+    TrayStyle tray_style = TRAY_STYLE_BATTSCOPE;
     float tray_scale = 0.0f;
     bool has_custom_panel_pos = false;
     int custom_panel_x = 0;
@@ -311,18 +311,18 @@ struct UiState {
     bool update_check_running = false;
     char update_version[32] = {};
 
-    octans_backend_ops_t ops = {};
+    battscope_backend_ops_t ops = {};
     void *backend_ctx = nullptr;
 
     HWND host_hwnd = nullptr;
     HWND active_menu_hwnd = nullptr;
 
     SRWLOCK pending_lock = SRWLOCK_INIT;
-    octans_device_view_t pending_devices[MAX_DEVICES] = {};
+    battscope_device_view_t pending_devices[MAX_DEVICES] = {};
     size_t pending_count = 0;
     bool has_pending_devices = false;
 
-    octans_device_view_t devices[MAX_DEVICES] = {};
+    battscope_device_view_t devices[MAX_DEVICES] = {};
     size_t device_count = 0;
 
     /* Multi-device tray pinning: user can pin any number of devices simultaneously. */
@@ -336,11 +336,11 @@ struct UiState {
     /* Per-device manual icon overrides persisted under [DeviceIcons] in config.ini. */
     struct DeviceKindOverride {
         char id[64];
-        octans_device_kind_t kind;
+        battscope_device_kind_t kind;
     };
     DeviceKindOverride kind_overrides[MAX_DEVICES] = {};
     size_t kind_override_count = 0;
-    octans_device_kind_t raw_kinds[MAX_DEVICES] = {};
+    battscope_device_kind_t raw_kinds[MAX_DEVICES] = {};
 
     /* Per-device tray/panel style overrides persisted under [DeviceStyles] in config.ini. */
     struct DeviceStyleOverride {
@@ -384,7 +384,7 @@ UiState &GetState();
 bool IsDevicePinned(const UiState &st, const char *device_id);
 bool IsDeviceHidden(const UiState &st, const char *device_id);
 bool HasDeviceKindOverride(const UiState &st, const char *device_id);
-octans_device_kind_t GetDeviceKindOverride(const UiState &st, const char *device_id);
+battscope_device_kind_t GetDeviceKindOverride(const UiState &st, const char *device_id);
 bool HasDeviceStyleOverride(const UiState &st, const char *device_id);
 TrayStyle GetEffectiveDeviceStyle(const UiState &st, const char *device_id);
 bool HasDeviceScaleOverride(const UiState &st, const char *device_id);
@@ -398,7 +398,7 @@ void ActionTriggerRefresh();
 void ActionTriggerFullScan();
 void ActionTogglePinDevice(const char *device_id);
 void ActionRemoveDevice(const char *device_id);
-void ActionSetDeviceKind(const char *device_id, octans_device_kind_t kind);
+void ActionSetDeviceKind(const char *device_id, battscope_device_kind_t kind);
 void ActionSetDeviceStyle(const char *device_id, int style_or_reset);
 void ActionSetDeviceScale(const char *device_id, float scale_or_reset);
 void ActionSetDeviceAlert(const char *device_id, bool enabled, int threshold);
@@ -416,8 +416,8 @@ void ActionRequestQuit();
 void ActionSetDemoHooks(const DemoMenuHooks *hooks);
 
 /* Helper: choose fallback primary device index when 0 pinned devices are active (-1 if none). */
-int SelectFallbackTrayDeviceIndex(const octans_device_view_t *devices, size_t count);
+int SelectFallbackTrayDeviceIndex(const battscope_device_view_t *devices, size_t count);
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */
 
-#endif /* OCTANS_UI_INTERNAL_H */
+#endif /* BATTSCOPE_UI_INTERNAL_H */

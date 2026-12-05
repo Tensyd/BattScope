@@ -16,57 +16,57 @@ static uint64_t hash_group_key(const char *s) {
     return h;
 }
 
-static int cache_contains(const octans_broad_cache_t *c, uint64_t h) {
+static int cache_contains(const battscope_broad_cache_t *c, uint64_t h) {
     if (!c) return 0;
-    for (size_t i = 0; i < c->count && i < OCTANS_BROAD_CACHE_CAP; ++i) {
+    for (size_t i = 0; i < c->count && i < BATTSCOPE_BROAD_CACHE_CAP; ++i) {
         if (c->group_hashes[i] == h) return 1;
     }
     return 0;
 }
 
-static void cache_insert(octans_broad_cache_t *c, uint64_t h) {
+static void cache_insert(battscope_broad_cache_t *c, uint64_t h) {
     if (!c || cache_contains(c, h)) return;
-    if (c->count < OCTANS_BROAD_CACHE_CAP) {
+    if (c->count < BATTSCOPE_BROAD_CACHE_CAP) {
         c->group_hashes[c->count++] = h;
     } else {
         memmove(&c->group_hashes[0], &c->group_hashes[1],
-                (OCTANS_BROAD_CACHE_CAP - 1u) * sizeof(uint64_t));
-        c->group_hashes[OCTANS_BROAD_CACHE_CAP - 1u] = h;
+                (BATTSCOPE_BROAD_CACHE_CAP - 1u) * sizeof(uint64_t));
+        c->group_hashes[BATTSCOPE_BROAD_CACHE_CAP - 1u] = h;
     }
 }
 
-void octans_broad_cache_clear(octans_broad_cache_t *c) {
+void battscope_broad_cache_clear(battscope_broad_cache_t *c) {
     if (c) memset(c, 0, sizeof(*c));
 }
 
-const char *octans_kind_to_ini_str(octans_device_kind_t k) {
+const char *battscope_kind_to_ini_str(battscope_device_kind_t k) {
     switch (k) {
-    case OCTANS_DEV_MOUSE:    return "mouse";
-    case OCTANS_DEV_KEYBOARD: return "keyboard";
-    case OCTANS_DEV_HEADSET:  return "headset";
-    case OCTANS_DEV_EARBUDS:  return "earbuds";
-    case OCTANS_DEV_GAMEPAD:  return "gamepad";
-    case OCTANS_DEV_STYLUS:   return "stylus";
-    case OCTANS_DEV_SPEAKER:  return "speaker";
+    case BATTSCOPE_DEV_MOUSE:    return "mouse";
+    case BATTSCOPE_DEV_KEYBOARD: return "keyboard";
+    case BATTSCOPE_DEV_HEADSET:  return "headset";
+    case BATTSCOPE_DEV_EARBUDS:  return "earbuds";
+    case BATTSCOPE_DEV_GAMEPAD:  return "gamepad";
+    case BATTSCOPE_DEV_STYLUS:   return "stylus";
+    case BATTSCOPE_DEV_SPEAKER:  return "speaker";
     default:                  return "other";
     }
 }
 
-static octans_device_kind_t infer_kind(const octans_hid_info_t *info,
-                                       const octans_hid_info_t *all,
+static battscope_device_kind_t infer_kind(const battscope_hid_info_t *info,
+                                       const battscope_hid_info_t *all,
                                        size_t count,
-                                       octans_proto_variant_t var) {
+                                       battscope_proto_variant_t var) {
     if (var == VAR_JIELI_TLV || var == VAR_INDEP_MCHOSE_V9 ||
         var == VAR_INDEP_MCHOSE_AUDIO_MC ||
         var == VAR_INDEP_HECATE_HEADSET || var == VAR_INDEP_EDIFIER_EC ||
         var == VAR_RAZER_PA_HEADSET || var == VAR_HX_GEN2 || var == VAR_HX_CLOUD3S) {
-        return OCTANS_DEV_HEADSET;
+        return BATTSCOPE_DEV_HEADSET;
     }
     if (var == VAR_INDEP_HECATE_TWS) {
-        return OCTANS_DEV_EARBUDS;
+        return BATTSCOPE_DEV_EARBUDS;
     }
     if (var == VAR_INDEP_FLYDIGI_V2) {
-        return OCTANS_DEV_GAMEPAD;
+        return BATTSCOPE_DEV_GAMEPAD;
     }
     if (var == VAR_KB_ATK_EVISION || var == VAR_KB_VIA_RAW ||
         var == VAR_KB_KEYCHRON || var == VAR_KB_SEMICO_AA55 ||
@@ -74,14 +74,14 @@ static octans_device_kind_t infer_kind(const octans_hid_info_t *info,
         var == VAR_KB_MCHOSE_QHW || var == VAR_KB_MCHOSE_GLW ||
         var == VAR_KB_LEOBOG_20B || var == VAR_KB_LEOBOG_BYTECH ||
         var == VAR_INDEP_AULA_KBD_AA || var == VAR_ROG_KB_1201) {
-        return OCTANS_DEV_KEYBOARD;
+        return BATTSCOPE_DEV_KEYBOARD;
     }
-    octans_device_kind_t guessed = octans_infer_kind_from_group(info, all, count);
-    return (guessed != OCTANS_DEV_UNKNOWN) ? guessed : OCTANS_DEV_MOUSE;
+    battscope_device_kind_t guessed = battscope_infer_kind_from_group(info, all, count);
+    return (guessed != BATTSCOPE_DEV_UNKNOWN) ? guessed : BATTSCOPE_DEV_MOUSE;
 }
 
-void octans_broad_format_rule_ini(const octans_hid_info_t *info,
-                                  octans_device_kind_t kind,
+void battscope_broad_format_rule_ini(const battscope_hid_info_t *info,
+                                  battscope_device_kind_t kind,
                                   const char *proto_name,
                                   int is_auto,
                                   wchar_t *out,
@@ -97,7 +97,7 @@ void octans_broad_format_rule_ini(const octans_hid_info_t *info,
         disp[63] = L'\0';
     }
 
-    const char *kind_s = octans_kind_to_ini_str(kind);
+    const char *kind_s = battscope_kind_to_ini_str(kind);
     const char *pname = proto_name ? proto_name : "compx_a";
 
     _snwprintf(
@@ -147,7 +147,7 @@ static int broad_wstr_has_ci(const wchar_t *hay, const char *needle) {
  *    ASUS AURA LED, MSI Mystic Light, generic RGB/LED controllers) that may not expose 0x0059.
  * This only excludes unknown broad-scan probing; known protocol-table devices, user rules,
  * and standard HID Battery reads are unaffected. */
-int octans_broad_group_has_lighting(const octans_hid_info_t *ifaces,
+int battscope_broad_group_has_lighting(const battscope_hid_info_t *ifaces,
                                     size_t iface_count,
                                     const char *group_key) {
     if (!ifaces || iface_count == 0u || !group_key || !group_key[0]) return 0;
@@ -167,8 +167,8 @@ int octans_broad_group_has_lighting(const octans_hid_info_t *ifaces,
     return 0;
 }
 
-static size_t select_candidates(const octans_hid_info_t *info,
-                                octans_proto_variant_t out[6]) {
+static size_t select_candidates(const battscope_hid_info_t *info,
+                                battscope_proto_variant_t out[6]) {
     size_t n = 0;
     uint16_t up = info->usage_page;
     uint16_t u  = info->usage;
@@ -227,36 +227,36 @@ static size_t select_candidates(const octans_hid_info_t *info,
     return n;
 }
 
-size_t octans_broad_scan_unknowns(const octans_hid_info_t *ifaces,
+size_t battscope_broad_scan_unknowns(const battscope_hid_info_t *ifaces,
                                   size_t iface_count,
                                   int *group_hit,
-                                  octans_broad_cache_t *cache,
+                                  battscope_broad_cache_t *cache,
                                   const wchar_t *auto_save_ini_path,
                                   int debug_log,
-                                  octans_proto_reading_t *out_readings,
+                                  battscope_proto_reading_t *out_readings,
                                   size_t max_readings) {
     if (!ifaces || iface_count == 0 || !group_hit || !out_readings || max_readings == 0) return 0;
 
     size_t produced = 0;
 
     for (size_t i = 0; i < iface_count && produced < max_readings; ++i) {
-        const octans_hid_info_t *info = &ifaces[i];
+        const battscope_hid_info_t *info = &ifaces[i];
         if (group_hit[i] || info->vid == 0u || info->is_system_exclusive || info->is_bluetooth) continue;
-        if (info->vid == OCTANS_LOGITECH_VID) continue;
+        if (info->vid == BATTSCOPE_LOGITECH_VID) continue;
         if (info->usage_page < 0xFF00u) continue;
-        if (octans_proto_skip_generic(info->vid, info->pid)) continue;
-        if (octans_broad_group_has_lighting(ifaces, iface_count, info->group_key)) continue;
+        if (battscope_proto_skip_generic(info->vid, info->pid)) continue;
+        if (battscope_broad_group_has_lighting(ifaces, iface_count, info->group_key)) continue;
 
         uint64_t gh = hash_group_key(info->group_key);
         if (cache_contains(cache, gh)) continue;
 
-        octans_proto_variant_t cands[6];
+        battscope_proto_variant_t cands[6];
         size_t cand_n = select_candidates(info, cands);
         if (cand_n == 0) continue;
 
         int hit_this_iface = 0;
         for (size_t c = 0; c < cand_n; ++c) {
-            octans_user_rule_t probe_rule;
+            battscope_user_rule_t probe_rule;
             memset(&probe_rule, 0, sizeof(probe_rule));
             snprintf(probe_rule.section, sizeof(probe_rule.section), "broad_%04x", (unsigned)info->vid);
             probe_rule.vid = info->vid;
@@ -265,14 +265,14 @@ size_t octans_broad_scan_unknowns(const octans_hid_info_t *ifaces,
             probe_rule.usage = info->usage;
             probe_rule.interface_num = (int16_t)info->interface_num;
             probe_rule.kind = infer_kind(info, ifaces, iface_count, cands[c]);
-            probe_rule.conn = info->is_bluetooth ? OCTANS_CONN_BLUETOOTH : OCTANS_CONN_DONGLE_24G;
+            probe_rule.conn = info->is_bluetooth ? BATTSCOPE_CONN_BLUETOOTH : BATTSCOPE_CONN_DONGLE_24G;
             probe_rule.template_variant = cands[c];
             probe_rule.is_auto = 1;
 
-            octans_proto_reading_t r;
-            if (octans_user_rule_query_iface(&probe_rule, info, 150u, &r, NULL, 0, NULL) &&
+            battscope_proto_reading_t r;
+            if (battscope_user_rule_query_iface(&probe_rule, info, 150u, &r, NULL, 0, NULL) &&
                 r.valid && r.battery_percent >= 1 && r.battery_percent <= 100) {
-                const char *tpl_name = octans_variant_to_template_name(cands[c]);
+                const char *tpl_name = battscope_variant_to_template_name(cands[c]);
                 snprintf(r.source_tag, sizeof(r.source_tag), "broad:%s", tpl_name ? tpl_name : "tpl");
                 out_readings[produced++] = r;
                 hit_this_iface = 1;
@@ -285,12 +285,12 @@ size_t octans_broad_scan_unknowns(const octans_hid_info_t *ifaces,
 
                 if (auto_save_ini_path && auto_save_ini_path[0] && tpl_name) {
                     wchar_t ini_buf[512];
-                    octans_broad_format_rule_ini(info, probe_rule.kind, tpl_name, 1, ini_buf, 512);
-                    octans_user_rules_save_section(auto_save_ini_path, ini_buf);
+                    battscope_broad_format_rule_ini(info, probe_rule.kind, tpl_name, 1, ini_buf, 512);
+                    battscope_user_rules_save_section(auto_save_ini_path, ini_buf);
                 }
 
                 if (debug_log) {
-                    fprintf(stderr, "[octans] broad_scan matched %04X:%04X via %s -> %d%%\n",
+                    fprintf(stderr, "[battscope] broad_scan matched %04X:%04X via %s -> %d%%\n",
                             info->vid, info->pid, tpl_name ? tpl_name : "?", (int)r.battery_percent);
                 }
                 break;
@@ -304,7 +304,7 @@ size_t octans_broad_scan_unknowns(const octans_hid_info_t *ifaces,
                 if (strcmp(ifaces[k].group_key, info->group_key) == 0 &&
                     ifaces[k].usage_page >= 0xFF00u &&
                     !ifaces[k].is_system_exclusive) {
-                    octans_proto_variant_t tmp[6];
+                    battscope_proto_variant_t tmp[6];
                     if (select_candidates(&ifaces[k], tmp) > 0) {
                         has_more_in_group = 1;
                         break;

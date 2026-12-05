@@ -7,7 +7,7 @@ body:
     id: env
     attributes:
       label: 软件与系统版本 / Version & OS
-      placeholder: 例如 / e.g. Octans v1.2.9, Windows 11 24H2
+      placeholder: 例如 / e.g. BattScope v1.2.9, Windows 11 24H2
     validations:
       required: true
 

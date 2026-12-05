@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-int octans_hid_open(const wchar_t *path, int want_write, int want_read, octans_hid_dev_t *out) {
+int battscope_hid_open(const wchar_t *path, int want_write, int want_read, battscope_hid_dev_t *out) {
     if (!path || !out) return -1;
     memset(out, 0, sizeof(*out));
     out->h_write = INVALID_HANDLE_VALUE;
@@ -98,7 +98,7 @@ int octans_hid_open(const wchar_t *path, int want_write, int want_read, octans_h
     return 0;
 }
 
-void octans_hid_close(octans_hid_dev_t *dev) {
+void battscope_hid_close(battscope_hid_dev_t *dev) {
     if (!dev) return;
 
     if (dev->h_read != NULL && dev->h_read != INVALID_HANDLE_VALUE) {
@@ -131,7 +131,7 @@ void octans_hid_close(octans_hid_dev_t *dev) {
     dev->can_read = 0;
 }
 
-int octans_hid_get_feature(octans_hid_dev_t *dev, uint8_t report_id, uint8_t *buf, size_t len) {
+int battscope_hid_get_feature(battscope_hid_dev_t *dev, uint8_t report_id, uint8_t *buf, size_t len) {
     if (!dev || dev->h_write == INVALID_HANDLE_VALUE || !buf || len == 0) return -1;
     memset(buf, 0, len);
     buf[0] = report_id;
@@ -142,7 +142,7 @@ int octans_hid_get_feature(octans_hid_dev_t *dev, uint8_t report_id, uint8_t *bu
     return (int)len;
 }
 
-int octans_hid_get_input_report(octans_hid_dev_t *dev, uint8_t report_id, uint8_t *buf, size_t len) {
+int battscope_hid_get_input_report(battscope_hid_dev_t *dev, uint8_t report_id, uint8_t *buf, size_t len) {
     if (!dev || dev->h_write == INVALID_HANDLE_VALUE || !buf || len == 0) return -1;
     memset(buf, 0, len);
     buf[0] = report_id;
@@ -153,7 +153,7 @@ int octans_hid_get_input_report(octans_hid_dev_t *dev, uint8_t report_id, uint8_
     return (int)len;
 }
 
-int octans_hid_set_feature(octans_hid_dev_t *dev, const uint8_t *buf, size_t len) {
+int battscope_hid_set_feature(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len) {
     /* Windows permits HidD_SetFeature IOCTL on dwDesiredAccess=0 handles (needed for Razer mice). */
     if (!dev || dev->h_write == INVALID_HANDLE_VALUE || !buf || len == 0) {
         return -1;
@@ -168,7 +168,7 @@ int octans_hid_set_feature(octans_hid_dev_t *dev, const uint8_t *buf, size_t len
     return 0;
 }
 
-static int hid_write_overlapped(octans_hid_dev_t *dev, const uint8_t *buf, size_t len, uint32_t timeout_ms) {
+static int hid_write_overlapped(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len, uint32_t timeout_ms) {
     if (!dev || dev->h_out == INVALID_HANDLE_VALUE || !dev->h_out_event || !buf || len == 0) {
         return -1;
     }
@@ -202,7 +202,7 @@ static int hid_write_overlapped(octans_hid_dev_t *dev, const uint8_t *buf, size_
     return -1;
 }
 
-static int hid_write_output_impl(octans_hid_dev_t *dev, const uint8_t *buf, size_t len, int intr_first) {
+static int hid_write_output_impl(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len, int intr_first) {
     if (!dev || !dev->can_write || dev->h_write == INVALID_HANDLE_VALUE || !buf || len == 0) {
         return -1;
     }
@@ -221,20 +221,20 @@ static int hid_write_output_impl(octans_hid_dev_t *dev, const uint8_t *buf, size
     return -1;
 }
 
-int octans_hid_write_output(octans_hid_dev_t *dev, const uint8_t *buf, size_t len) {
+int battscope_hid_write_output(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len) {
     return hid_write_output_impl(dev, buf, len, 0);
 }
 
-int octans_hid_write_output_intr(octans_hid_dev_t *dev, const uint8_t *buf, size_t len) {
+int battscope_hid_write_output_intr(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len) {
     return hid_write_output_impl(dev, buf, len, 1);
 }
 
-int octans_hid_write_output_intr_only(octans_hid_dev_t *dev, const uint8_t *buf, size_t len) {
+int battscope_hid_write_output_intr_only(battscope_hid_dev_t *dev, const uint8_t *buf, size_t len) {
     if (!dev || !dev->can_write) return -1;
     return hid_write_overlapped(dev, buf, len, 250u);
 }
 
-int octans_hid_read_input(octans_hid_dev_t *dev, uint8_t *buf, size_t cap, uint32_t timeout_ms) {
+int battscope_hid_read_input(battscope_hid_dev_t *dev, uint8_t *buf, size_t cap, uint32_t timeout_ms) {
     if (!dev || !dev->can_read || dev->h_read == INVALID_HANDLE_VALUE || !dev->h_event || !buf || cap == 0) {
         return -1;
     }
@@ -275,13 +275,13 @@ int octans_hid_read_input(octans_hid_dev_t *dev, uint8_t *buf, size_t cap, uint3
     return 0;
 }
 
-void octans_hid_drain(octans_hid_dev_t *dev, int max_packets) {
+void battscope_hid_drain(battscope_hid_dev_t *dev, int max_packets) {
     if (!dev || !dev->can_read || dev->input_len == 0) return;
     if (max_packets <= 0 || max_packets > 64) max_packets = 64;
 
     uint8_t discard[1024];
     for (int i = 0; i < max_packets; ++i) {
-        int n = octans_hid_read_input(dev, discard, sizeof(discard), 8);
+        int n = battscope_hid_read_input(dev, discard, sizeof(discard), 8);
         if (n <= 0) break;
     }
 }

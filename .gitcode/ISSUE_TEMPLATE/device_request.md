@@ -12,7 +12,7 @@ labels: enhancement
 - **连接方式**：（2.4G 接收器 / 蓝牙 / 有线）
 
 ### 诊断输出（可选）
-> 在安装目录打开终端运行 `.\octans-cli.exe probe --dump`，粘贴相关输出即可（不方便可留空）。
+> 在安装目录打开终端运行 `.\battscope-cli.exe probe --dump`，粘贴相关输出即可（不方便可留空）。
 
 ```text
 

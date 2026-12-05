@@ -3,12 +3,12 @@
 #include "ui_theme.h"
 #include <stdlib.h>
 
-using namespace octans_ui;
+using namespace battscope_ui;
 
 static constexpr size_t kMockPoolSize = 7;
 
 struct MockBackend {
-    octans_device_view_t pool[kMockPoolSize] = {};
+    battscope_device_view_t pool[kMockPoolSize] = {};
     size_t active_count = 4; /* Cycles: 4 (主力全套) -> 7 (全品类7种) -> 2 -> 1 -> 0 -> 4 */
     int autostart = 1;
     bool is_dark = true;
@@ -18,7 +18,7 @@ struct MockBackend {
 
 static MockBackend g_mock;
 
-/* Realistic single-PC wireless desk setup aligned with Octans backend supported device matrix:
+/* Realistic single-PC wireless desk setup aligned with BattScope backend supported device matrix:
  * Default 4 cards (each a distinct peripheral category — zero duplicate mouse/keyboard):
  *   1. Mouse    : Logitech GPW4 鹰眼 (HID++ 2.0, 2.4G, 78%, normal)
  *   2. Keyboard : Keychron Q1 Pro    (Keychron 2.4G, 92%, charging)
@@ -33,16 +33,16 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 1. 无线鼠标: Logitech GPW4 鹰眼 (后端实机已测通 HID++ 2.0) */
     {
-        octans_device_view_t &d = m.pool[0];
+        battscope_device_view_t &d = m.pool[0];
         d = {};
         strncpy(d.id, "logi-gpw4-046d-c54d", sizeof(d.id) - 1);
         wcsncpy(d.name, L"Logitech GPW4 \u9e70\u773c", 63);
         wcsncpy(d.brand, L"Logitech", 31);
         d.vid = 0x046D;
         d.pid = 0xC54D;
-        d.kind = OCTANS_DEV_MOUSE;
-        d.conn = OCTANS_CONN_DONGLE_24G;
-        d.power_state = OCTANS_PWR_DISCHARGING;
+        d.kind = BATTSCOPE_DEV_MOUSE;
+        d.conn = BATTSCOPE_CONN_DONGLE_24G;
+        d.power_state = BATTSCOPE_PWR_DISCHARGING;
         d.battery_percent = 78;
         d.voltage_mv = 4050;
         d.signal_percent = 98;
@@ -53,16 +53,16 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 2. 无线键盘: Keychron Q1 Pro (后端内置 Keychron 2.4G, 充电中) */
     {
-        octans_device_view_t &d = m.pool[1];
+        battscope_device_view_t &d = m.pool[1];
         d = {};
         strncpy(d.id, "keychron-q1pro-3434-d028", sizeof(d.id) - 1);
         wcsncpy(d.name, L"Keychron Q1 Pro", 63);
         wcsncpy(d.brand, L"Keychron", 31);
         d.vid = 0x3434;
         d.pid = 0xD028;
-        d.kind = OCTANS_DEV_KEYBOARD;
-        d.conn = OCTANS_CONN_DONGLE_24G;
-        d.power_state = OCTANS_PWR_CHARGING;
+        d.kind = BATTSCOPE_DEV_KEYBOARD;
+        d.conn = BATTSCOPE_CONN_DONGLE_24G;
+        d.power_state = BATTSCOPE_PWR_CHARGING;
         d.battery_percent = 92;
         d.voltage_mv = 4180;
         d.signal_percent = 95;
@@ -73,16 +73,16 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 3. 无线耳机: HyperX Cloud III S (后端内置 HyperX 2.4G, 低电量警示) */
     {
-        octans_device_view_t &d = m.pool[2];
+        battscope_device_view_t &d = m.pool[2];
         d = {};
         strncpy(d.id, "hyperx-cloud3s-03f0-098d", sizeof(d.id) - 1);
         wcsncpy(d.name, L"HyperX Cloud III S", 63);
         wcsncpy(d.brand, L"HyperX", 31);
         d.vid = 0x03F0;
         d.pid = 0x098D;
-        d.kind = OCTANS_DEV_HEADSET;
-        d.conn = OCTANS_CONN_DONGLE_24G;
-        d.power_state = OCTANS_PWR_DISCHARGING;
+        d.kind = BATTSCOPE_DEV_HEADSET;
+        d.conn = BATTSCOPE_CONN_DONGLE_24G;
+        d.power_state = BATTSCOPE_PWR_DISCHARGING;
         d.battery_percent = 16;
         d.voltage_mv = 3580;
         d.signal_percent = 91;
@@ -93,16 +93,16 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 4. 无线手柄: Xbox Elite 2 (后端内置 XInput/蓝牙, 估算电量) */
     {
-        octans_device_view_t &d = m.pool[3];
+        battscope_device_view_t &d = m.pool[3];
         d = {};
         strncpy(d.id, "xbox-elite2-045e-0b05", sizeof(d.id) - 1);
         wcsncpy(d.name, L"Xbox Elite 2 \u624b\u67c4", 63);
         wcsncpy(d.brand, L"Microsoft", 31);
         d.vid = 0x045E;
         d.pid = 0x0B05;
-        d.kind = OCTANS_DEV_GAMEPAD;
-        d.conn = OCTANS_CONN_BLUETOOTH;
-        d.power_state = OCTANS_PWR_DISCHARGING;
+        d.kind = BATTSCOPE_DEV_GAMEPAD;
+        d.conn = BATTSCOPE_CONN_BLUETOOTH;
+        d.power_state = BATTSCOPE_PWR_DISCHARGING;
         d.battery_percent = 64;
         d.voltage_mv = 3920;
         d.signal_percent = -1;
@@ -113,14 +113,14 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 5. 真无线耳机: AirPods Pro 2 (Windows 系统蓝牙 DEVPKEY 通道) */
     {
-        octans_device_view_t &d = m.pool[4];
+        battscope_device_view_t &d = m.pool[4];
         d = {};
         strncpy(d.id, "bt-airpods-pro2", sizeof(d.id) - 1);
         wcsncpy(d.name, L"AirPods Pro 2", 63);
         wcsncpy(d.brand, L"Apple", 31);
-        d.kind = OCTANS_DEV_EARBUDS;
-        d.conn = OCTANS_CONN_BLUETOOTH;
-        d.power_state = OCTANS_PWR_DISCHARGING;
+        d.kind = BATTSCOPE_DEV_EARBUDS;
+        d.conn = BATTSCOPE_CONN_BLUETOOTH;
+        d.power_state = BATTSCOPE_PWR_DISCHARGING;
         d.battery_percent = 85;
         d.voltage_mv = 0;
         d.signal_percent = -1;
@@ -131,14 +131,14 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 6. 无线触控笔: Surface Slim Pen 2 (标准 HID 0x0D 通道, 休眠态) */
     {
-        octans_device_view_t &d = m.pool[5];
+        battscope_device_view_t &d = m.pool[5];
         d = {};
         strncpy(d.id, "hid-surface-pen2", sizeof(d.id) - 1);
         wcsncpy(d.name, L"Surface Slim Pen 2", 63);
         wcsncpy(d.brand, L"Microsoft", 31);
-        d.kind = OCTANS_DEV_STYLUS;
-        d.conn = OCTANS_CONN_BLUETOOTH;
-        d.power_state = OCTANS_PWR_SLEEPING;
+        d.kind = BATTSCOPE_DEV_STYLUS;
+        d.conn = BATTSCOPE_CONN_BLUETOOTH;
+        d.power_state = BATTSCOPE_PWR_SLEEPING;
         d.battery_percent = 46;
         d.voltage_mv = 0;
         d.signal_percent = -1;
@@ -149,14 +149,14 @@ static void FillMockDevices(MockBackend &m) {
 
     /* 7. 蓝牙音箱: JBL Flip 6 (系统蓝牙通道, 离线态) */
     {
-        octans_device_view_t &d = m.pool[6];
+        battscope_device_view_t &d = m.pool[6];
         d = {};
         strncpy(d.id, "bt-jbl-flip6", sizeof(d.id) - 1);
         wcsncpy(d.name, L"JBL Flip 6 \u97f3\u7bb1", 63);
         wcsncpy(d.brand, L"JBL", 31);
-        d.kind = OCTANS_DEV_SPEAKER;
-        d.conn = OCTANS_CONN_BLUETOOTH;
-        d.power_state = OCTANS_PWR_OFFLINE;
+        d.kind = BATTSCOPE_DEV_SPEAKER;
+        d.conn = BATTSCOPE_CONN_BLUETOOTH;
+        d.power_state = BATTSCOPE_PWR_OFFLINE;
         d.battery_percent = -1;
         d.voltage_mv = 0;
         d.signal_percent = -1;
@@ -167,7 +167,7 @@ static void FillMockDevices(MockBackend &m) {
 }
 
 static void PushMockSnapshot() {
-    octans_ui_on_devices_changed(g_mock.pool, g_mock.active_count);
+    battscope_ui_on_devices_changed(g_mock.pool, g_mock.active_count);
 }
 
 static void MockRequestRefresh(void *ctx) {
@@ -229,7 +229,7 @@ static void DemoSimulateDrainCharge() {
         g_mock.pool[0].is_low_battery = 0;
 
         g_mock.pool[1].battery_percent = 100;
-        g_mock.pool[1].power_state = OCTANS_PWR_FULL;
+        g_mock.pool[1].power_state = BATTSCOPE_PWR_FULL;
         g_mock.pool[1].voltage_mv = 4200;
 
         g_mock.pool[2].battery_percent = 9;
@@ -245,7 +245,7 @@ static void DemoSimulateDrainCharge() {
         g_mock.pool[0].is_low_battery = 0;
 
         g_mock.pool[1].battery_percent = 92;
-        g_mock.pool[1].power_state = OCTANS_PWR_CHARGING;
+        g_mock.pool[1].power_state = BATTSCOPE_PWR_CHARGING;
         g_mock.pool[1].voltage_mv = 4180;
 
         g_mock.pool[2].battery_percent = 16;
@@ -262,10 +262,10 @@ static void DemoSimulateDrainCharge() {
 
 static void DemoToggleCharging() {
     auto &kb = g_mock.pool[1];
-    if (kb.power_state == OCTANS_PWR_CHARGING) {
-        kb.power_state = OCTANS_PWR_DISCHARGING;
+    if (kb.power_state == BATTSCOPE_PWR_CHARGING) {
+        kb.power_state = BATTSCOPE_PWR_DISCHARGING;
     } else {
-        kb.power_state = OCTANS_PWR_CHARGING;
+        kb.power_state = BATTSCOPE_PWR_CHARGING;
     }
     kb.updated_ms = GetTickCount64();
     PushMockSnapshot();
@@ -273,7 +273,7 @@ static void DemoToggleCharging() {
 
 static void DemoToggleTheme() {
     g_mock.is_dark = !g_mock.is_dark;
-    octans_ui_on_theme_changed(g_mock.is_dark ? 1 : 0);
+    battscope_ui_on_theme_changed(g_mock.is_dark ? 1 : 0);
 }
 
 static void DemoCycleCount() {
@@ -325,7 +325,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR lpCmdLine, int) {
     FillMockDevices(g_mock);
     g_mock.is_dark = DetectSystemDarkMode();
 
-    octans_backend_ops_t ops = {};
+    battscope_backend_ops_t ops = {};
     ops.request_refresh   = MockRequestRefresh;
     ops.set_pinned_device = MockSetPinnedDevice;
     ops.set_device_alias  = MockSetDeviceAlias;
@@ -333,7 +333,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR lpCmdLine, int) {
     ops.get_autostart     = MockGetAutostart;
     ops.request_quit      = MockRequestQuit;
 
-    if (octans_ui_init(&ops, &g_mock) != 0) {
+    if (battscope_ui_init(&ops, &g_mock) != 0) {
         return 1;
     }
 
@@ -351,7 +351,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR lpCmdLine, int) {
         anchor.x = GetSystemMetrics(SM_CXSCREEN) - 120;
         anchor.y = GetSystemMetrics(SM_CYSCREEN) - 48;
     }
-    octans_ui_show_panel(anchor.x, anchor.y);
+    battscope_ui_show_panel(anchor.x, anchor.y);
 
     int smoke_ms = ParseSmokeMs(lpCmdLine);
     UINT_PTR smoke_timer = 0;
@@ -363,7 +363,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR lpCmdLine, int) {
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
         if (smoke_timer != 0 && msg.message == WM_TIMER && msg.hwnd == nullptr && msg.wParam == smoke_timer) {
             KillTimer(nullptr, smoke_timer);
-            octans_ui_hide_panel();
+            battscope_ui_hide_panel();
             PostQuitMessage(0);
             continue;
         }
@@ -371,6 +371,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR lpCmdLine, int) {
         DispatchMessageW(&msg);
     }
 
-    octans_ui_shutdown();
+    battscope_ui_shutdown();
     return 0;
 }

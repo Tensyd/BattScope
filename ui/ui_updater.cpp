@@ -1,17 +1,17 @@
 #include "ui_updater.h"
-#include "octans_version.h"
+#include "battscope_version.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-namespace octans_ui {
+namespace battscope_ui {
 
 /* Default dual-source update endpoints (CN fast AtomGit primary + GitHub fallback) */
-static constexpr const wchar_t *kUrlAtomGitApi     = L"https://atomgit.com/api/v5/repos/gcw_dkdsv0bD/Octans/releases/latest";
-static constexpr const wchar_t *kUrlManifestCn     = L"https://raw.atomgit.com/gcw_dkdsv0bD/Octans/raw/main/latest.json";
-static constexpr const wchar_t *kUrlManifestGlobal = L"https://raw.githubusercontent.com/s0ng1v/Octans/main/latest.json";
-static constexpr const wchar_t *kUrlGithubApi      = L"https://api.github.com/repos/s0ng1v/Octans/releases/latest";
-static constexpr const wchar_t *kDefaultPageCn     = L"https://atomgit.com/gcw_dkdsv0bD/Octans/releases";
-static constexpr const wchar_t *kDefaultPageGlobal = L"https://github.com/s0ng1v/Octans/releases/latest";
+static constexpr const wchar_t *kUrlAtomGitApi     = L"";
+static constexpr const wchar_t *kUrlManifestCn     = L"";
+static constexpr const wchar_t *kUrlManifestGlobal = L"https://raw.githubusercontent.com/Tensyd/BattScope/main/latest.json";
+static constexpr const wchar_t *kUrlGithubApi      = L"https://api.github.com/repos/Tensyd/BattScope/releases/latest";
+static constexpr const wchar_t *kDefaultPageCn     = L"";
+static constexpr const wchar_t *kDefaultPageGlobal = L"https://github.com/Tensyd/BattScope/releases/latest";
 
 /* ============================================================================
  * Minimal WinHTTP & CNG BCrypt Dynamic Bindings (ZERO static DLL imports!)
@@ -377,9 +377,9 @@ uint64_t GetCurrentUnixTimeSec() {
  * ============================================================================ */
 
 static HINTERNET OpenWinHttpSession(WinHttpApi &api) {
-    HINTERNET hSes = api.Open(L"Octans/" OCTANS_VERSION_WSTR, kWinHttpAccessAutomaticProxy, nullptr, nullptr, 0);
+    HINTERNET hSes = api.Open(L"BattScope/" BATTSCOPE_VERSION_WSTR, kWinHttpAccessAutomaticProxy, nullptr, nullptr, 0);
     if (!hSes) {
-        hSes = api.Open(L"Octans/" OCTANS_VERSION_WSTR, kWinHttpAccessDefaultProxy, nullptr, nullptr, 0);
+        hSes = api.Open(L"BattScope/" BATTSCOPE_VERSION_WSTR, kWinHttpAccessDefaultProxy, nullptr, nullptr, 0);
     }
     return hSes;
 }
@@ -665,7 +665,7 @@ bool CheckForUpdatesSync(UpdateInfo *out) {
     /* Ensure global GitHub URL fallback exists when fetched from AtomGit API */
     if (is_atomgit_api && !dl_gl[0]) {
         _snprintf(dl_gl, sizeof(dl_gl) - 1,
-                  "https://github.com/s0ng1v/Octans/releases/download/v%s/Octans-Setup-v%s.exe",
+                  "https://github.com/Tensyd/BattScope/releases/download/v%s/BattScope-Setup-v%s.exe",
                   out->latest_version, out->latest_version);
         dl_gl[sizeof(dl_gl) - 1] = '\0';
     }
@@ -676,7 +676,7 @@ bool CheckForUpdatesSync(UpdateInfo *out) {
     if (pg_cn[0]) Utf8ToWide(pg_cn, out->page_cn, 256);
     if (pg_gl[0]) Utf8ToWide(pg_gl, out->page_global, 256);
 
-    out->has_update = (CompareSemver(out->latest_version, OCTANS_VERSION_STR) > 0);
+    out->has_update = (CompareSemver(out->latest_version, BATTSCOPE_VERSION_STR) > 0);
     return true;
 }
 
@@ -707,7 +707,7 @@ bool DownloadAndVerifyInstallerSync(
 
     wchar_t ver_w[32] = {};
     Utf8ToWide(info.latest_version[0] ? info.latest_version : "latest", ver_w, 32);
-    _snwprintf(out_exe_path, out_cap - 1, L"%lsOctans-Setup-v%ls.exe", tmp_dir, ver_w);
+    _snwprintf(out_exe_path, out_cap - 1, L"%lsBattScope-Setup-v%ls.exe", tmp_dir, ver_w);
     out_exe_path[out_cap - 1] = L'\0';
 
     /* Try CN AtomGit mirror first, then fallback to GitHub */
@@ -754,4 +754,4 @@ bool LaunchSilentInstaller(const wchar_t *exe_path) {
     return reinterpret_cast<intptr_t>(res) > 32;
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

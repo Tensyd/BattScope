@@ -20,8 +20,8 @@
 #include <string.h>
 #include <wchar.h>
 
-#include "octans_core.h"
-#include "octans_ui_api.h"
+#include "battscope_core.h"
+#include "battscope_ui_api.h"
 
 #define TIMER_HOTPLUG_DEBOUNCE 1
 #define TIMER_RESUME_DEBOUNCE  2
@@ -33,9 +33,9 @@ typedef struct pending_alias_cmd {
     wchar_t alias[64];
 } pending_alias_cmd_t;
 
-typedef struct octans_app {
-    octans_engine_t *eng;
-    octans_backend_ops_t backend_ops;
+typedef struct battscope_app {
+    battscope_engine_t *eng;
+    battscope_backend_ops_t backend_ops;
 
     HWND ctrl_hwnd;
     HDEVNOTIFY dev_notify;
@@ -57,9 +57,9 @@ typedef struct octans_app {
     int silent_mode;
     int smoke_ms;
     int boot_rescan_step;
-} octans_app_t;
+} battscope_app_t;
 
-static octans_app_t g_app;
+static battscope_app_t g_app;
 
 static void enable_per_monitor_dpi_v2(void) {
     typedef BOOL(WINAPI *set_dpi_ctx_fn)(HANDLE);
@@ -108,17 +108,17 @@ static void get_config_ini_path(wchar_t dir_out[MAX_PATH], wchar_t ini_out[MAX_P
     wchar_t appdata[MAX_PATH];
     DWORD n = GetEnvironmentVariableW(L"APPDATA", appdata, MAX_PATH);
     if (n > 0 && n < MAX_PATH - 32) {
-        _snwprintf(dir_out, MAX_PATH - 1, L"%ls\\Octans", appdata);
+        _snwprintf(dir_out, MAX_PATH - 1, L"%ls\\BattScope", appdata);
         dir_out[MAX_PATH - 1] = L'\0';
-        _snwprintf(ini_out, MAX_PATH - 1, L"%ls\\Octans\\config.ini", appdata);
+        _snwprintf(ini_out, MAX_PATH - 1, L"%ls\\BattScope\\config.ini", appdata);
         ini_out[MAX_PATH - 1] = L'\0';
     } else {
         dir_out[0] = L'\0';
-        wcscpy(ini_out, L"octans.ini");
+        wcscpy(ini_out, L"battscope.ini");
     }
 }
 
-static void init_default_autostart(octans_app_t *app) {
+static void init_default_autostart(battscope_app_t *app) {
     if (!app || app->smoke_ms > 0) return;
 
     wchar_t dir[MAX_PATH];
@@ -132,7 +132,7 @@ static void init_default_autostart(octans_app_t *app) {
             WritePrivateProfileStringW(L"General", L"AutostartInitialized", L"1", ini);
         }
     } else if (app->backend_ops.get_autostart && app->backend_ops.get_autostart(app->eng) == 1) {
-        /* Keep Run path synchronized if portable Octans.exe was moved. */
+        /* Keep Run path synchronized if portable BattScope.exe was moved. */
         if (app->backend_ops.set_autostart) {
             app->backend_ops.set_autostart(app->eng, 1);
         }
@@ -141,14 +141,14 @@ static void init_default_autostart(octans_app_t *app) {
 
 /* Non-blocking UI -> Backend callbacks (safe on Win32 UI thread). */
 static void ui_op_request_refresh(void *ctx) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (!app) return;
     InterlockedExchange(&app->force_rescan, 1);
     if (app->wake_event) SetEvent(app->wake_event);
 }
 
 static int ui_op_set_pinned_device(void *ctx, const char *device_id) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (!app) return -1;
     AcquireSRWLockExclusive(&app->cmd_lock);
     if (device_id && device_id[0]) {
@@ -164,7 +164,7 @@ static int ui_op_set_pinned_device(void *ctx, const char *device_id) {
 }
 
 static int ui_op_set_device_alias(void *ctx, const char *device_id, const wchar_t *alias) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (!app || !device_id || !device_id[0]) return -1;
 
     AcquireSRWLockExclusive(&app->cmd_lock);
@@ -197,19 +197,19 @@ static int ui_op_set_device_alias(void *ctx, const char *device_id, const wchar_
 }
 
 static int ui_op_set_autostart(void *ctx, int enabled) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (!app || !app->backend_ops.set_autostart) return -1;
     return app->backend_ops.set_autostart(app->eng, enabled);
 }
 
 static int ui_op_get_autostart(void *ctx) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (!app || !app->backend_ops.get_autostart) return 0;
     return app->backend_ops.get_autostart(app->eng);
 }
 
 static void ui_op_request_quit(void *ctx) {
-    octans_app_t *app = (octans_app_t *)ctx;
+    battscope_app_t *app = (battscope_app_t *)ctx;
     if (app) {
         InterlockedExchange(&app->quit_flag, 1);
         if (app->wake_event) SetEvent(app->wake_event);
@@ -217,7 +217,7 @@ static void ui_op_request_quit(void *ctx) {
     PostQuitMessage(0);
 }
 
-static void flush_pending_commands_on_worker(octans_app_t *app) {
+static void flush_pending_commands_on_worker(battscope_app_t *app) {
     int do_pin = 0;
     char pin_id[64] = {0};
     pending_alias_cmd_t aliases[4];
@@ -245,18 +245,18 @@ static void flush_pending_commands_on_worker(octans_app_t *app) {
         }
     }
     if (alias_n > 0) {
-        octans_device_view_t views[OCTANS_MAX_DEVICES];
-        size_t vn = octans_engine_get_devices(app->eng, views, OCTANS_MAX_DEVICES);
-        octans_ui_on_devices_changed(views, vn);
+        battscope_device_view_t views[BATTSCOPE_MAX_DEVICES];
+        size_t vn = battscope_engine_get_devices(app->eng, views, BATTSCOPE_MAX_DEVICES);
+        battscope_ui_on_devices_changed(views, vn);
     }
 }
 
 static DWORD WINAPI backend_worker_proc(LPVOID param) {
-    octans_app_t *app = (octans_app_t *)param;
+    battscope_app_t *app = (battscope_app_t *)param;
     if (!app || !app->eng) return 0;
 
     /* Initial discovery + telemetry poll */
-    octans_engine_poll(app->eng, 1);
+    battscope_engine_poll(app->eng, 1);
 
     while (!InterlockedCompareExchange(&app->quit_flag, 0, 0)) {
         DWORD wait_rc = WaitForSingleObject(app->wake_event, 15000u);
@@ -267,11 +267,11 @@ static DWORD WINAPI backend_worker_proc(LPVOID param) {
         flush_pending_commands_on_worker(app);
         int reload = (int)InterlockedExchange(&app->want_reload_rules, 0);
         if (reload) {
-            octans_engine_reload_rules(app->eng);
+            battscope_engine_reload_rules(app->eng);
         }
         int force = (int)InterlockedExchange(&app->force_rescan, 0);
         if (wait_rc == WAIT_TIMEOUT || force || reload) {
-            octans_engine_poll(app->eng, force || reload);
+            battscope_engine_poll(app->eng, force || reload);
         }
     }
     return 0;
@@ -279,7 +279,7 @@ static DWORD WINAPI backend_worker_proc(LPVOID param) {
 
 static LRESULT CALLBACK app_ctrl_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     if (g_app.msg_show_panel != 0 && msg == g_app.msg_show_panel) {
-        octans_ui_show_panel(-1, -1);
+        battscope_ui_show_panel(-1, -1);
         return 0;
     }
     if (g_app.msg_reload_rules != 0 && msg == g_app.msg_reload_rules) {
@@ -313,7 +313,7 @@ static LRESULT CALLBACK app_ctrl_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM 
             }
             if (wp == TIMER_SMOKE_EXIT) {
                 KillTimer(hwnd, TIMER_SMOKE_EXIT);
-                octans_ui_hide_panel();
+                battscope_ui_hide_panel();
                 ui_op_request_quit(&g_app);
                 return 0;
             }
@@ -362,14 +362,14 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
     g_app.silent_mode = has_arg_flag(cmdline, L"--silent") ||
                         has_arg_flag(cmdline, L"--autostart");
     g_app.smoke_ms = parse_smoke_ms(cmdline);
-    g_app.msg_show_panel = RegisterWindowMessageW(L"OctansShowPanelMsg");
-    g_app.msg_reload_rules = RegisterWindowMessageW(L"OctansReloadRulesMsg");
+    g_app.msg_show_panel = RegisterWindowMessageW(L"BattScopeShowPanelMsg");
+    g_app.msg_reload_rules = RegisterWindowMessageW(L"BattScopeReloadRulesMsg");
 
     /* Single-instance check (skip in automated --smoke runs if desired, or keep strict) */
-    HANDLE mutex = CreateMutexW(NULL, TRUE, L"Local\\OctansBatteryTraySingleInstance");
+    HANDLE mutex = CreateMutexW(NULL, TRUE, L"Local\\BattScopeBatteryTraySingleInstance");
     if (mutex && GetLastError() == ERROR_ALREADY_EXISTS) {
         if (!g_app.silent_mode && g_app.smoke_ms == 0) {
-            HWND existing = FindWindowW(L"OctansAppCtrlWnd", NULL);
+            HWND existing = FindWindowW(L"BattScopeAppCtrlWnd", NULL);
             if (existing && g_app.msg_show_panel != 0) {
                 PostMessageW(existing, g_app.msg_show_panel, 0, 0);
             }
@@ -378,24 +378,24 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
         return 0;
     }
 
-    octans_config_t cfg;
+    battscope_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
     cfg.poll_interval_ms = 15000u;
     cfg.passive_listen_ms = 250u;
     cfg.debug_log = 0;
-    cfg.ui_notify = octans_ui_on_devices_changed;
+    cfg.ui_notify = battscope_ui_on_devices_changed;
 
-    g_app.eng = octans_engine_create(&cfg);
+    g_app.eng = battscope_engine_create(&cfg);
     if (!g_app.eng) {
         if (mutex) CloseHandle(mutex);
         return 1;
     }
-    octans_engine_bind_ui(g_app.eng, &g_app.backend_ops);
+    battscope_engine_bind_ui(g_app.eng, &g_app.backend_ops);
 
     /* Enable autostart by default on first run (writes quoted path + --silent). */
     init_default_autostart(&g_app);
 
-    octans_backend_ops_t ui_ops;
+    battscope_backend_ops_t ui_ops;
     memset(&ui_ops, 0, sizeof(ui_ops));
     ui_ops.request_refresh = ui_op_request_refresh;
     ui_ops.set_pinned_device = ui_op_set_pinned_device;
@@ -404,13 +404,13 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
     ui_ops.get_autostart = ui_op_get_autostart;
     ui_ops.request_quit = ui_op_request_quit;
 
-    if (octans_ui_init(&ui_ops, &g_app) != 0) {
-        octans_engine_destroy(g_app.eng);
+    if (battscope_ui_init(&ui_ops, &g_app) != 0) {
+        battscope_engine_destroy(g_app.eng);
         if (mutex) CloseHandle(mutex);
         return 2;
     }
 
-    static const wchar_t *kCtrlClass = L"OctansAppCtrlWnd";
+    static const wchar_t *kCtrlClass = L"BattScopeAppCtrlWnd";
     WNDCLASSEXW wc;
     memset(&wc, 0, sizeof(wc));
     wc.cbSize = sizeof(wc);
@@ -422,7 +422,7 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
     g_app.ctrl_hwnd = CreateWindowExW(
         0,
         kCtrlClass,
-        L"OctansCtrl",
+        L"BattScopeCtrl",
         WS_OVERLAPPED,
         0, 0, 0, 0,
         NULL, NULL, hinst, NULL
@@ -457,7 +457,7 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
     /* Manual launch opens the flyout panel (triggers Wordmark entrance animation);
      * --silent (autostart) starts quietly in the system tray. */
     if (!g_app.silent_mode) {
-        octans_ui_show_panel(-1, -1);
+        battscope_ui_show_panel(-1, -1);
     }
 
     MSG msg;
@@ -490,10 +490,10 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, PWSTR cmdline, int show) {
     }
 
     if (worker_joined) {
-        octans_engine_destroy(g_app.eng);
+        battscope_engine_destroy(g_app.eng);
     }
     g_app.eng = NULL;
-    octans_ui_shutdown();
+    battscope_ui_shutdown();
 
     if (mutex) CloseHandle(mutex);
     if (!worker_joined) {

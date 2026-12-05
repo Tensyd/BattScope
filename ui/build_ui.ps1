@@ -54,7 +54,7 @@ if (-not $ClangExe) {
     throw "Could not find LLVM-MinGW (UCRT) clang++.exe. Please install MartinStorsjo.LLVM-MinGW.UCRT."
 }
 
-Write-Host "[Octans UI] Toolchain: $ClangExe" -ForegroundColor Cyan
+Write-Host "[BattScope UI] Toolchain: $ClangExe" -ForegroundColor Cyan
 
 $CommonFlags = @(
     "-std=c++17",
@@ -103,11 +103,11 @@ foreach ($src in $LibSources) {
 }
 
 # Build static library for seamless backend linkage
-$LibOut = Join-Path $OutDir "liboctans_ui.a"
+$LibOut = Join-Path $OutDir "libbattscope_ui.a"
 if (Test-Path $LibOut) { Remove-Item -Force $LibOut }
-Write-Host "  [AR] build/liboctans_ui.a"
+Write-Host "  [AR] build/libbattscope_ui.a"
 & $ArExe rcs $LibOut @LibObjs
-if ($LASTEXITCODE -ne 0) { throw "Archive failed for liboctans_ui.a" }
+if ($LASTEXITCODE -ne 0) { throw "Archive failed for libbattscope_ui.a" }
 
 # Compile standalone demo harness
 $DemoObj = Join-Path $ObjDir "demo_main.o"
@@ -116,7 +116,7 @@ Write-Host "  [CC] ui/demo_main.cpp"
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed for demo_main.cpp" }
 
 # Link standalone demo using pure Windows system libs (NO libstdc++ / NO network DLLs)
-$DemoExe = Join-Path $OutDir "octans_ui_demo.exe"
+$DemoExe = Join-Path $OutDir "battscope_ui_demo.exe"
 $LinkFlags = @(
     "-mwindows",
     "-municode",
@@ -140,9 +140,9 @@ $SysLibs = @(
     "-luuid"
 )
 
-Write-Host "  [LD] build/octans_ui_demo.exe"
+Write-Host "  [LD] build/battscope_ui_demo.exe"
 & $ClangExe @LinkFlags $DemoObj $LibOut @SysLibs -o $DemoExe
-if ($LASTEXITCODE -ne 0) { throw "Link failed for octans_ui_demo.exe" }
+if ($LASTEXITCODE -ne 0) { throw "Link failed for battscope_ui_demo.exe" }
 
 # Stage lightweight private Anthropic Serif font beside executable for portable loading
 $SrcFont = Join-Path $UiDir "fonts\AnthropicSerifWebText.ttf"
@@ -153,15 +153,15 @@ if (Test-Path $SrcFont) {
 }
 
 Write-Host ""
-Write-Host "[Octans UI] Build succeeded!" -ForegroundColor Green
+Write-Host "[BattScope UI] Build succeeded!" -ForegroundColor Green
 Get-Item $LibOut, $DemoExe | Format-Table Name, @{Label="KB"; Expression={[math]::Round($_.Length / 1024, 1)}} -AutoSize
 
 if (Test-Path $ObjdumpExe) {
-    Write-Host "[Octans UI] DLL Imports:" -ForegroundColor Cyan
+    Write-Host "[BattScope UI] DLL Imports:" -ForegroundColor Cyan
     & $ObjdumpExe -p $DemoExe | Select-String "DLL Name:"
 }
 
 if (Test-Path $NmExe) {
-    Write-Host "[Octans UI] Exported C ABI Symbols:" -ForegroundColor Cyan
-    & $NmExe --defined-only $LibOut | Select-String "T octans_ui_"
+    Write-Host "[BattScope UI] Exported C ABI Symbols:" -ForegroundColor Cyan
+    & $NmExe --defined-only $LibOut | Select-String "T battscope_ui_"
 }

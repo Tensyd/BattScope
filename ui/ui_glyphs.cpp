@@ -1,7 +1,7 @@
 #include "ui_glyphs.h"
 #include "ui_brand.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr float kPi = 3.14159265358979323846f;
 
@@ -74,7 +74,7 @@ void DrawBatteryRingArc(
 }
 
 /* ============================================================================
- * Sleek 24x24 Outline Peripheral Icons (from Octans Battery UI Kit)
+ * Sleek 24x24 Outline Peripheral Icons (from BattScope Battery UI Kit)
  * Mapped cleanly around (cx, cy) with scale = half_size / 10.5f
  * ============================================================================ */
 
@@ -416,7 +416,7 @@ void DrawDeviceGlyph(
     ID2D1Factory *factory,
     ID2D1RenderTarget *rt,
     ID2D1Brush *brush,
-    octans_device_kind_t kind,
+    battscope_device_kind_t kind,
     float cx, float cy,
     float half_size,
     bool compact_tray
@@ -424,29 +424,29 @@ void DrawDeviceGlyph(
     if (!rt || !brush || half_size <= 0.5f) return;
 
     switch (kind) {
-        case OCTANS_DEV_MOUSE:
+        case BATTSCOPE_DEV_MOUSE:
             DrawMouseGlyph(factory, rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_KEYBOARD:
+        case BATTSCOPE_DEV_KEYBOARD:
             DrawKeyboardGlyph(factory, rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_HEADSET:
+        case BATTSCOPE_DEV_HEADSET:
             DrawHeadsetGlyph(factory, rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_EARBUDS:
+        case BATTSCOPE_DEV_EARBUDS:
             DrawEarbudsGlyph(factory, rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_GAMEPAD:
+        case BATTSCOPE_DEV_GAMEPAD:
             DrawGamepadGlyph(factory, rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_STYLUS:
+        case BATTSCOPE_DEV_STYLUS:
             DrawStylusGlyph(rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_SPEAKER:
+        case BATTSCOPE_DEV_SPEAKER:
             DrawSpeakerGlyph(rt, brush, cx, cy, half_size, compact_tray);
             break;
-        case OCTANS_DEV_OTHER:
-        case OCTANS_DEV_UNKNOWN:
+        case BATTSCOPE_DEV_OTHER:
+        case BATTSCOPE_DEV_UNKNOWN:
         default:
             DrawGenericDeviceGlyph(rt, brush, cx, cy, half_size, compact_tray);
             break;
@@ -459,7 +459,7 @@ void DrawDeviceGlyph(
 
 static bool BuildSolidSilhouette48(
     ID2D1Factory *factory,
-    octans_device_kind_t kind,
+    battscope_device_kind_t kind,
     float ox, float oy, float u,
     ComPtr<ID2D1Geometry> &out_geo
 ) {
@@ -470,21 +470,21 @@ static bool BuildSolidSilhouette48(
     };
 
     switch (kind) {
-        case OCTANS_DEV_MOUSE: {
+        case BATTSCOPE_DEV_MOUSE: {
             ComPtr<ID2D1RoundedRectangleGeometry> g;
             if (!rrect(12.0f, 5.0f, 24.0f, 38.0f, 12.0f, g)) return false;
             out_geo.Reset(g.Get());
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_KEYBOARD: {
+        case BATTSCOPE_DEV_KEYBOARD: {
             ComPtr<ID2D1RoundedRectangleGeometry> g;
             if (!rrect(4.0f, 12.0f, 40.0f, 24.0f, 5.5f, g)) return false;
             out_geo.Reset(g.Get());
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_HEADSET: {
+        case BATTSCOPE_DEV_HEADSET: {
             /* Headband arch + left & right solid earcups grouped cleanly */
             ComPtr<ID2D1PathGeometry> arch;
             if (FAILED(factory->CreatePathGeometry(arch.Put()))) return false;
@@ -515,7 +515,7 @@ static bool BuildSolidSilhouette48(
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_GAMEPAD: {
+        case BATTSCOPE_DEV_GAMEPAD: {
             ComPtr<ID2D1PathGeometry> gp;
             BuildGamepadPath24(factory, ox, oy, u * 2.0f, gp);
             if (!gp) return false;
@@ -523,7 +523,7 @@ static bool BuildSolidSilhouette48(
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_EARBUDS: {
+        case BATTSCOPE_DEV_EARBUDS: {
             ComPtr<ID2D1PathGeometry> eb;
             BuildEarbudsPath24(factory, ox, oy, u * 2.0f, eb);
             if (!eb) return false;
@@ -531,14 +531,14 @@ static bool BuildSolidSilhouette48(
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_SPEAKER: {
+        case BATTSCOPE_DEV_SPEAKER: {
             ComPtr<ID2D1RoundedRectangleGeometry> g;
             if (!rrect(11.0f, 6.0f, 26.0f, 36.0f, 6.5f, g)) return false;
             out_geo.Reset(g.Get());
             out_geo->AddRef();
             return true;
         }
-        case OCTANS_DEV_STYLUS: {
+        case BATTSCOPE_DEV_STYLUS: {
             /* Sleek diagonal stylus silhouette in 48x48 space */
             ComPtr<ID2D1PathGeometry> pen;
             if (FAILED(factory->CreatePathGeometry(pen.Put()))) return false;
@@ -571,13 +571,13 @@ static bool BuildSolidSilhouette48(
     }
 }
 
-static void GetLiquidSilhouetteBounds48(octans_device_kind_t kind, float *out_top, float *out_bot) {
+static void GetLiquidSilhouetteBounds48(battscope_device_kind_t kind, float *out_top, float *out_bot) {
     switch (kind) {
-        case OCTANS_DEV_MOUSE:    *out_top = 5.0f;  *out_bot = 43.0f; break;
-        case OCTANS_DEV_KEYBOARD: *out_top = 12.0f; *out_bot = 36.0f; break;
-        case OCTANS_DEV_HEADSET:  *out_top = 8.0f;  *out_bot = 40.0f; break;
-        case OCTANS_DEV_EARBUDS:  *out_top = 7.6f;  *out_bot = 40.8f; break;
-        case OCTANS_DEV_GAMEPAD:  *out_top = 10.5f; *out_bot = 37.8f; break;
+        case BATTSCOPE_DEV_MOUSE:    *out_top = 5.0f;  *out_bot = 43.0f; break;
+        case BATTSCOPE_DEV_KEYBOARD: *out_top = 12.0f; *out_bot = 36.0f; break;
+        case BATTSCOPE_DEV_HEADSET:  *out_top = 8.0f;  *out_bot = 40.0f; break;
+        case BATTSCOPE_DEV_EARBUDS:  *out_top = 7.6f;  *out_bot = 40.8f; break;
+        case BATTSCOPE_DEV_GAMEPAD:  *out_top = 10.5f; *out_bot = 37.8f; break;
         default:                  *out_top = 6.0f;  *out_bot = 43.0f; break;
     }
 }
@@ -596,7 +596,7 @@ static bool BuildLiquidWaveGeometry(
     if (FAILED(out_geo->Open(sink.Put()))) return false;
 
     /* Periodic 48-unit wave spanning [-48 .. +96] so any shift in [-48 .. 0] covers [0 .. 48] seamlessly.
-     * Matches octans-liquid-battery.js: Q 12 (y - amp) 24 y T 48 y ... */
+     * Matches battscope-liquid-battery.js: Q 12 (y - amp) 24 y T 48 y ... */
     auto pt = [&](float x48, float y48) {
         return MakePt(ox + (x48 + shift_x_48) * u, oy + y48 * u);
     };
@@ -621,7 +621,7 @@ void DrawLiquidSilhouetteGlyph(
     ID2D1Factory *factory,
     ID2D1RenderTarget *rt,
     ID2D1StrokeStyle *round_cap_style,
-    octans_device_kind_t kind,
+    battscope_device_kind_t kind,
     float cx, float cy,
     float size,
     float fraction,
@@ -726,10 +726,10 @@ void DrawLiquidSilhouetteGlyph(
     float ds = 2.6f * u;
     if (ds < 1.3f) ds = 1.3f;
 
-    if (kind == OCTANS_DEV_MOUSE) {
+    if (kind == BATTSCOPE_DEV_MOUSE) {
         br->SetColor(mul_a(detail_col, 0.85f));
         rt->DrawLine(MakePt(ox + 24.0f * u, oy + 12.0f * u), MakePt(ox + 24.0f * u, oy + 19.0f * u), br.Get(), ds, round_cap_style);
-    } else if (kind == OCTANS_DEV_KEYBOARD) {
+    } else if (kind == BATTSCOPE_DEV_KEYBOARD) {
         static const float kx[5][2] = {
             { 11.0f, 14.0f }, { 17.5f, 20.5f }, { 24.0f, 27.0f }, { 30.5f, 33.5f }, { 36.8f, 37.2f }
         };
@@ -740,7 +740,7 @@ void DrawLiquidSilhouetteGlyph(
             rt->DrawLine(MakePt(ox + kx[i][0] * u, oy + 20.0f * u), MakePt(ox + kx[i][1] * u, oy + 20.0f * u), br.Get(), ks, round_cap_style);
         }
         rt->DrawLine(MakePt(ox + 14.0f * u, oy + 28.0f * u), MakePt(ox + 34.0f * u, oy + 28.0f * u), br.Get(), ks, round_cap_style);
-    } else if (kind == OCTANS_DEV_GAMEPAD) {
+    } else if (kind == BATTSCOPE_DEV_GAMEPAD) {
         float gs = 2.6f * u;
         if (gs < 1.2f) gs = 1.2f;
         br->SetColor(mul_a(detail_col, 0.88f));
@@ -750,7 +750,7 @@ void DrawLiquidSilhouetteGlyph(
         if (dr < 1.0f) dr = 1.0f;
         rt->FillEllipse(MakeEllipse(ox + 30.6f * u, oy + 18.8f * u, dr, dr), br.Get());
         rt->FillEllipse(MakeEllipse(ox + 34.6f * u, oy + 22.2f * u, dr, dr), br.Get());
-    } else if (kind == OCTANS_DEV_EARBUDS) {
+    } else if (kind == BATTSCOPE_DEV_EARBUDS) {
         /* Subtle acoustic vent ovals centered on each inward-facing earbud head */
         float vx = 1.65f * u;
         float vy = 2.1f * u;
@@ -759,7 +759,7 @@ void DrawLiquidSilhouetteGlyph(
             rt->FillEllipse(MakeEllipse(ox + 14.8f * u, oy + 14.6f * u, vx, vy), br.Get());
             rt->FillEllipse(MakeEllipse(ox + 33.2f * u, oy + 14.6f * u, vx, vy), br.Get());
         }
-    } else if (kind == OCTANS_DEV_SPEAKER) {
+    } else if (kind == BATTSCOPE_DEV_SPEAKER) {
         br->SetColor(mul_a(detail_col, 0.85f));
         rt->FillEllipse(MakeEllipse(ox + 24.0f * u, oy + 15.0f * u, 3.0f * u, 3.0f * u), br.Get());
         rt->DrawEllipse(MakeEllipse(ox + 24.0f * u, oy + 30.0f * u, 6.2f * u, 6.2f * u), br.Get(), ds * 0.85f);
@@ -804,7 +804,7 @@ void DrawPrecisionDialArc(
 }
 
 /* ============================================================================
- * Scan Radar Icon & Bespoke Octans Celestial Starlight Scan Animation
+ * Scan Radar Icon & Bespoke BattScope Celestial Starlight Scan Animation
  * ============================================================================ */
 
 void DrawScanRadarIcon(
@@ -873,7 +873,7 @@ void DrawCelestialScanAnim(
     if (FAILED(rt->CreateSolidColorBrush(pri, br.Put()))) return;
 
     if (variant == 1) {
-        /* Scheme 4: Octans Constellation Gravity Links + Starlight Node Lock-On */
+        /* Scheme 4: BattScope Constellation Gravity Links + Starlight Node Lock-On */
         D2D1_POINT_2F pts[6];
         float tw[6];
         for (int i = 0; i < 6; ++i) {
@@ -1014,9 +1014,9 @@ void DrawCelestialScanAnim(
         }
     }
 
-    /* Centered gently breathing Octans Logo */
+    /* Centered gently breathing BattScope Logo */
     float logo_r = base_radius * (1.0f + (variant == 1 ? 0.022f * sinf(elapsed_sec * 2.2f) : 0.025f * sinf(elapsed_sec * 2.4f)));
-    DrawOctansLogo(factory, rt, cx, cy, logo_r, is_dark, false, 1.0f, alpha);
+    DrawBattScopeLogo(factory, rt, cx, cy, logo_r, is_dark, false, 1.0f, alpha);
 }
 
 void DrawScanCompleteAnim(
@@ -1227,4 +1227,4 @@ void DrawMoreIcon(
     rt->FillEllipse(MakeEllipse(cx + gap, cy, dot_r, dot_r), brush);
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

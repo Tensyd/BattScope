@@ -1,5 +1,5 @@
-#ifndef OCTANS_HID_ENUM_H
-#define OCTANS_HID_ENUM_H
+#ifndef BATTSCOPE_HID_ENUM_H
+#define BATTSCOPE_HID_ENUM_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -8,9 +8,9 @@
 extern "C" {
 #endif
 
-#define OCTANS_MAX_HID_IFACES 128
+#define BATTSCOPE_MAX_HID_IFACES 128
 
-typedef struct octans_hid_info {
+typedef struct battscope_hid_info {
     wchar_t path[512];
     uint16_t vid;
     uint16_t pid;
@@ -31,19 +31,19 @@ typedef struct octans_hid_info {
     wchar_t product[64];
     wchar_t serial[64];
     char group_key[64];      /**< Physical device grouping key (strips mi_XX/colXX). */
-} octans_hid_info_t;
+} battscope_hid_info_t;
 
 /** Enumerate currently present HID device interfaces safely (uses dwDesiredAccess=0). */
-size_t octans_hid_enumerate(octans_hid_info_t *out, size_t max_count);
+size_t battscope_hid_enumerate(battscope_hid_info_t *out, size_t max_count);
 
 /** Return 1 if (usage_page, usage) is an OS-exclusive top-level collection. */
-int octans_hid_is_exclusive_usage(uint16_t usage_page, uint16_t usage);
+int battscope_hid_is_exclusive_usage(uint16_t usage_page, uint16_t usage);
 
 /** Convert wide string to UTF-8 safely (always NUL-terminated). */
-void octans_wide_to_utf8(const wchar_t *src, char *dst, size_t dst_cap);
+void battscope_wide_to_utf8(const wchar_t *src, char *dst, size_t dst_cap);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* OCTANS_HID_ENUM_H */
+#endif /* BATTSCOPE_HID_ENUM_H */

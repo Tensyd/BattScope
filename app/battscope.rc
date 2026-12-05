@@ -1,0 +1,30 @@
+#include "../include/battscope_version.h"
+
+101 ICON "../assets/battscope.ico"
+
+1 VERSIONINFO
+FILEVERSION BATTSCOPE_VERSION_COMMA
+PRODUCTVERSION BATTSCOPE_VERSION_COMMA
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "ProductName", "BattScope"
+            VALUE "FileDescription", "BattScope Wireless Peripheral Battery Monitor"
+            VALUE "FileVersion", BATTSCOPE_VERSION_STR
+            VALUE "ProductVersion", BATTSCOPE_VERSION_STR
+            VALUE "InternalName", "BattScope"
+            VALUE "OriginalFilename", "BattScope.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

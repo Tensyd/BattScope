@@ -1,19 +1,19 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 
-set "cli=%~dp0octans-cli.exe"
+set "cli=%~dp0battscope-cli.exe"
 if not exist "%cli%" (
-    echo octans-cli.exe was not found. Keep this file next to Octans.exe.
+    echo battscope-cli.exe was not found. Keep this file next to BattScope.exe.
     pause
     exit /b 1
 )
 
-set "report=%TEMP%\Octans-Diagnostics-%RANDOM%-%RANDOM%.txt"
+set "report=%TEMP%\BattScope-Diagnostics-%RANDOM%-%RANDOM%.txt"
 (
     "%cli%" --version && "%cli%" probe --redact
 ) > "%report%" 2>&1
 if errorlevel 1 (
-    echo Could not collect Octans diagnostics.
+    echo Could not collect BattScope diagnostics.
     if exist "%report%" type "%report%"
     pause
     exit /b 1

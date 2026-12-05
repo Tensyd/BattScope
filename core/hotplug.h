@@ -1,5 +1,5 @@
-#ifndef OCTANS_HOTPLUG_H
-#define OCTANS_HOTPLUG_H
+#ifndef BATTSCOPE_HOTPLUG_H
+#define BATTSCOPE_HOTPLUG_H
 
 #include <stdint.h>
 
@@ -7,20 +7,20 @@
 extern "C" {
 #endif
 
-typedef struct octans_hotplug_snapshot {
+typedef struct battscope_hotplug_snapshot {
     uint64_t hash;
     uint32_t iface_count;
     int initialized;
-} octans_hotplug_snapshot_t;
+} battscope_hotplug_snapshot_t;
 
 /**
  * Compute zero-open HID device interface list signature via cfgmgr32.
  * Returns 1 if the present HID path set changed (or snapshot wasn't initialized), 0 otherwise.
  */
-int octans_hotplug_changed(octans_hotplug_snapshot_t *prev);
+int battscope_hotplug_changed(battscope_hotplug_snapshot_t *prev);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* OCTANS_HOTPLUG_H */
+#endif /* BATTSCOPE_HOTPLUG_H */

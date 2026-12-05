@@ -1,9 +1,9 @@
-#ifndef OCTANS_UI_UPDATER_H
-#define OCTANS_UI_UPDATER_H
+#ifndef BATTSCOPE_UI_UPDATER_H
+#define BATTSCOPE_UI_UPDATER_H
 
 #include "ui_internal.h"
 
-namespace octans_ui {
+namespace battscope_ui {
 
 struct UpdateInfo {
     char latest_version[32] = {};
@@ -43,9 +43,9 @@ bool DownloadAndVerifyInstallerSync(
     size_t err_cap
 );
 
-/* Launch verified Inno Setup installer silently to upgrade & relaunch Octans. */
+/* Launch verified Inno Setup installer silently to upgrade & relaunch BattScope. */
 bool LaunchSilentInstaller(const wchar_t *exe_path);
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */
 
-#endif /* OCTANS_UI_UPDATER_H */
+#endif /* BATTSCOPE_UI_UPDATER_H */

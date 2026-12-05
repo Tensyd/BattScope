@@ -3,10 +3,10 @@
 #include "ui_theme.h"
 #include "ui_brand.h"
 #include "ui_fonts.h"
-#include "octans_version.h"
+#include "battscope_version.h"
 #include <stdio.h>
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr int IDC_ABOUT_SECONDARY = 201;
 static constexpr int IDC_ABOUT_PRIMARY   = 202;
@@ -125,7 +125,7 @@ static bool EnsureAboutResources(AboutState &st) {
             return false;
         }
         auto mk = [&](ComPtr<IDWriteTextFormat> &out, DWRITE_FONT_WEIGHT w, float sz, DWRITE_TEXT_ALIGNMENT al, bool ell) {
-            CreateOctansTextFormat(st.dwrite.Get(), w, sz, al, DWRITE_FONT_STRETCH_NORMAL, ell, out);
+            CreateBattScopeTextFormat(st.dwrite.Get(), w, sz, al, DWRITE_FONT_STRETCH_NORMAL, ell, out);
         };
         mk(st.fmt_meta,   DWRITE_FONT_WEIGHT_REGULAR,   11.2f, DWRITE_TEXT_ALIGNMENT_CENTER,  false);
         mk(st.fmt_status, DWRITE_FONT_WEIGHT_SEMI_BOLD, 12.2f, DWRITE_TEXT_ALIGNMENT_CENTER,  true);
@@ -199,15 +199,15 @@ static void RenderAboutToDC(AboutState &st, HDC target_dc) {
                 b.Get(), 1.0f
             );
 
-            /* Centered Octans Logo + Wordmark */
+            /* Centered BattScope Logo + Wordmark */
             float cx = st.logical_w * 0.5f;
-            DrawOctansLogo(st.d2d_factory.Get(), rt, cx, 42.0f, 20.0f, st.is_dark, false, 1.0f, 1.0f);
+            DrawBattScopeLogo(st.d2d_factory.Get(), rt, cx, 42.0f, 20.0f, st.is_dark, false, 1.0f, 1.0f);
             D2D1_RECT_F wm_rc = MakeRect(cx - 44.0f, 68.0f, cx + 44.0f, 90.0f);
-            DrawOctansWordmark(st.d2d_factory.Get(), rt, wm_rc, st.is_dark, 1.0f, 1.0f);
+            DrawBattScopeWordmark(st.d2d_factory.Get(), rt, wm_rc, st.is_dark, 1.0f, 1.0f);
 
             /* Version / Author / License meta */
             b->SetColor(pal.text_secondary);
-            const wchar_t *meta1 = L"v" OCTANS_VERSION_WSTR L" \u00b7 \u4f5c\u8005 s0ng1v \u00b7 GPL-3.0";
+            const wchar_t *meta1 = L"v" BATTSCOPE_VERSION_WSTR L" \u00b7 \u57fa\u4e8e Octans by s0ng1v \u00b7 GPL-3.0";
             rt->DrawText(meta1, static_cast<UINT32>(wcslen(meta1)), st.fmt_meta.Get(),
                          MakeRect(20.0f, 94.0f, st.logical_w - 20.0f, 114.0f), b.Get());
 
@@ -428,7 +428,7 @@ static DWORD WINAPI DownloadWorkerProc(LPVOID param) {
 }
 
 static void OpenReleasePage(const AboutState &st) {
-    const wchar_t *url = st.upd.page_cn[0] ? st.upd.page_cn : L"https://github.com/s0ng1v/Octans/releases/latest";
+    const wchar_t *url = st.upd.page_cn[0] ? st.upd.page_cn : L"https://github.com/Tensyd/BattScope/releases/latest";
     if (!st.upd.used_cn_mirror && st.upd.page_global[0]) {
         url = st.upd.page_global;
     }
@@ -490,7 +490,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                         st->notes_scroll_y = 0.0f;
                         wchar_t vw[32] = {};
                         MultiByteToWideChar(CP_UTF8, 0, st->upd.latest_version, -1, vw, 32);
-                        _snwprintf(st->status_line, 159, L"\u53d1\u73b0\u65b0\u7248\u672c v%ls\uff08\u5f53\u524d v" OCTANS_VERSION_WSTR L"\uff09", vw);
+                        _snwprintf(st->status_line, 159, L"\u53d1\u73b0\u65b0\u7248\u672c v%ls\uff08\u5f53\u524d v" BATTSCOPE_VERSION_WSTR L"\uff09", vw);
                         if (st->upd.release_notes[0]) {
                             wcsncpy(st->detail_line, st->upd.release_notes, 255);
                         } else {
@@ -499,7 +499,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                     } else {
                         st->phase = ABOUT_UP_TO_DATE;
                         wcscpy(st->status_line, L"\u5f53\u524d\u5df2\u662f\u6700\u65b0\u7248\u672c");
-                        wcscpy(st->detail_line, L"Octans v" OCTANS_VERSION_WSTR L" \u00b7 \u5df2\u901a\u8fc7\u955c\u50cf\u6e90\u6821\u9a8c");
+                        wcscpy(st->detail_line, L"BattScope v" BATTSCOPE_VERSION_WSTR L" \u00b7 \u5df2\u901a\u8fc7\u955c\u50cf\u6e90\u6821\u9a8c");
                     }
                 } else {
                     st->phase = ABOUT_ERROR;
@@ -535,7 +535,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                     st->phase = ABOUT_INSTALLING;
                     st->dl_percent = 100;
                     wcscpy(st->status_line, L"\u6821\u9a8c\u901a\u8fc7\uff0c\u6b63\u5728\u542f\u52a8\u5347\u7ea7...");
-                    wcscpy(st->detail_line, L"\u5b89\u88c5\u5b8c\u6210\u540e\u5c06\u81ea\u52a8\u6253\u5f00\u65b0\u7248 Octans");
+                    wcscpy(st->detail_line, L"\u5b89\u88c5\u5b8c\u6210\u540e\u5c06\u81ea\u52a8\u6253\u5f00\u65b0\u7248 BattScope");
                     RepaintAbout(*st);
                     UpdateWindow(hwnd);
                     if (LaunchSilentInstaller(st->downloaded_exe)) {
@@ -567,7 +567,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                     if (st->phase == ABOUT_AVAILABLE || st->phase == ABOUT_ERROR) {
                         OpenReleasePage(*st);
                     } else {
-                        ShellExecuteW(nullptr, L"open", L"https://github.com/s0ng1v/Octans", nullptr, nullptr, SW_SHOWNORMAL);
+                        ShellExecuteW(nullptr, L"open", L"https://github.com/Tensyd/BattScope", nullptr, nullptr, SW_SHOWNORMAL);
                     }
                     return 0;
                 }
@@ -652,7 +652,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
 }
 
 bool ShowAboutDialog(HWND owner, bool is_dark, const UpdateInfo *prefetched_update) {
-    static const wchar_t *kClassName = L"OctansAboutSheetWnd";
+    static const wchar_t *kClassName = L"BattScopeAboutSheetWnd";
     static bool registered = false;
     HINSTANCE hinst = GetModuleHandleW(nullptr);
     if (!registered) {
@@ -673,12 +673,12 @@ bool ShowAboutDialog(HWND owner, bool is_dark, const UpdateInfo *prefetched_upda
     float scale = static_cast<float>(st.dpi) / 96.0f;
 
     if (prefetched_update && prefetched_update->has_update &&
-        CompareSemver(prefetched_update->latest_version, OCTANS_VERSION_STR) > 0) {
+        CompareSemver(prefetched_update->latest_version, BATTSCOPE_VERSION_STR) > 0) {
         st.upd = *prefetched_update;
         st.phase = ABOUT_AVAILABLE;
         wchar_t vw[32] = {};
         MultiByteToWideChar(CP_UTF8, 0, st.upd.latest_version, -1, vw, 32);
-        _snwprintf(st.status_line, 159, L"\u53d1\u73b0\u65b0\u7248\u672c v%ls\uff08\u5f53\u524d v" OCTANS_VERSION_WSTR L"\uff09", vw);
+        _snwprintf(st.status_line, 159, L"\u53d1\u73b0\u65b0\u7248\u672c v%ls\uff08\u5f53\u524d v" BATTSCOPE_VERSION_WSTR L"\uff09", vw);
         if (st.upd.release_notes[0]) {
             wcsncpy(st.detail_line, st.upd.release_notes, 255);
         } else {
@@ -717,7 +717,7 @@ bool ShowAboutDialog(HWND owner, bool is_dark, const UpdateInfo *prefetched_upda
     HWND hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         kClassName,
-        L"\u5173\u4e8e Octans",
+        L"\u5173\u4e8e BattScope",
         WS_POPUP | WS_CLIPCHILDREN,
         x, y, px_w, px_h,
         owner, nullptr, hinst, &st
@@ -793,4 +793,4 @@ bool ShowAboutDialog(HWND owner, bool is_dark, const UpdateInfo *prefetched_upda
     return launched;
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

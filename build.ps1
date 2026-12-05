@@ -29,9 +29,9 @@ New-Item -ItemType Directory -Force -Path "build" | Out-Null
 New-Item -ItemType Directory -Force -Path "build\obj_ui" | Out-Null
 New-Item -ItemType Directory -Force -Path "build\obj_app" | Out-Null
 
-# Remove legacy lowercase build\octans.exe so NTFS preserves exact Octans.exe casing
-Get-ChildItem "build" -Filter "octans.exe" -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -ceq "octans.exe" } |
+# Remove legacy lowercase build\battscope.exe so NTFS preserves exact BattScope.exe casing
+Get-ChildItem "build" -Filter "battscope.exe" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -ceq "battscope.exe" } |
     ForEach-Object { Remove-Item -Force $_.FullName }
 
 $coreSources = @(
@@ -69,15 +69,15 @@ $uiSources = @(
 $backendLibs = @("-lhid", "-lsetupapi", "-lcfgmgr32", "-ladvapi32", "-lole32", "-luuid")
 $uiLibs      = @("-ld2d1", "-ldwrite", "-ldwmapi", "-lshell32", "-luser32", "-lgdi32", "-lole32", "-ladvapi32", "-lwinmm", "-luuid")
 
-Write-Host "`n[1/7] Checking include/octans_ui_api.h C++ compatibility..."
-& clang++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -x c++ -Iinclude include\octans_ui_api.h
-if ($LASTEXITCODE -ne 0) { throw "octans_ui_api.h C++ syntax check failed." }
+Write-Host "`n[1/7] Checking include/battscope_ui_api.h C++ compatibility..."
+& clang++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -x c++ -Iinclude include\battscope_ui_api.h
+if ($LASTEXITCODE -ne 0) { throw "battscope_ui_api.h C++ syntax check failed." }
 
-Write-Host "[2/7] Building build\octans-cli.exe (Headless Release -Os)..."
+Write-Host "[2/7] Building build\battscope-cli.exe (Headless Release -Os)..."
 $cliArgs = @("-std=c11", "-Os", "-Wall", "-Wextra", "-Werror", "-ffunction-sections", "-fdata-sections", "-Iinclude") +
-           $coreSources + $engineSources + @("cli\main.c", "-o", "build\octans-cli.exe", "-Wl,--gc-sections", "-s") + $backendLibs
+           $coreSources + $engineSources + @("cli\main.c", "-o", "build\battscope-cli.exe", "-Wl,--gc-sections", "-s") + $backendLibs
 & clang @cliArgs
-if ($LASTEXITCODE -ne 0) { throw "Failed to build build\octans-cli.exe." }
+if ($LASTEXITCODE -ne 0) { throw "Failed to build build\battscope-cli.exe." }
 
 Write-Host "[3/7] Building & running build\test_engine.exe..."
 $testArgs = @("-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iinclude") +
@@ -88,7 +88,7 @@ if ($LASTEXITCODE -ne 0) { throw "Failed to build build\test_engine.exe." }
 & .\build\test_engine.exe
 if ($LASTEXITCODE -ne 0) { throw "Unit tests failed." }
 
-Write-Host "`n[4/7] Building build\liboctans_ui.a (Native Direct2D/DComp UI)..."
+Write-Host "`n[4/7] Building build\libbattscope_ui.a (Native Direct2D/DComp UI)..."
 $uiFlags = @(
     "-std=c++17", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics",
     "-Wall", "-Wextra", "-Wshadow",
@@ -110,15 +110,15 @@ foreach ($src in $uiSources) {
     $uiObjs += $objPath
 }
 
-$libOut = "build\liboctans_ui.a"
+$libOut = "build\libbattscope_ui.a"
 if (Test-Path $libOut) { Remove-Item -Force $libOut }
 & llvm-ar rcs $libOut @uiObjs
 if ($LASTEXITCODE -ne 0) { throw "Archive failed for $libOut" }
 
-Write-Host "[5/7] Building build\Octans.exe (Combined Tray App)..."
-$resObj = "build\obj_app\octans_res.o"
-& windres -I app -I assets app\octans.rc -O coff -o $resObj
-if ($LASTEXITCODE -ne 0) { throw "Resource compilation failed for app\octans.rc" }
+Write-Host "[5/7] Building build\BattScope.exe (Combined Tray App)..."
+$resObj = "build\obj_app\battscope_res.o"
+& windres -I app -I assets app\battscope.rc -O coff -o $resObj
+if ($LASTEXITCODE -ne 0) { throw "Resource compilation failed for app\battscope.rc" }
 
 $cFlags = @("-std=c11", "-Wall", "-Wextra", "-Werror", "-Iinclude")
 if ($DebugBuild) {
@@ -141,8 +141,8 @@ if (-not $DebugBuild) {
     $linkFlags += @("-Wl,--icf=safe", "-Wl,-s")
 }
 $allLibs = ($backendLibs + $uiLibs) | Select-Object -Unique
-& clang++ @linkFlags @appObjs $libOut @allLibs -o "build\Octans.exe"
-if ($LASTEXITCODE -ne 0) { throw "Link failed for build\Octans.exe" }
+& clang++ @linkFlags @appObjs $libOut @allLibs -o "build\BattScope.exe"
+if ($LASTEXITCODE -ne 0) { throw "Link failed for build\BattScope.exe" }
 
 # Stage private Anthropic Serif font beside executable
 $srcFont = "ui\fonts\AnthropicSerifWebText.ttf"
@@ -152,13 +152,13 @@ if (Test-Path $srcFont) {
 }
 
 Write-Host "`n[6/7] Checking binary footprints..."
-$cliItem = Get-Item "build\octans-cli.exe"
-$appItem = Get-Item "build\Octans.exe"
-Write-Host ("  build\octans-cli.exe : {0} bytes ({1} KB)" -f $cliItem.Length, [math]::Round($cliItem.Length / 1024.0, 1))
-Write-Host ("  build\Octans.exe     : {0} bytes ({1} KB)" -f $appItem.Length, [math]::Round($appItem.Length / 1024.0, 1))
+$cliItem = Get-Item "build\battscope-cli.exe"
+$appItem = Get-Item "build\BattScope.exe"
+Write-Host ("  build\battscope-cli.exe : {0} bytes ({1} KB)" -f $cliItem.Length, [math]::Round($cliItem.Length / 1024.0, 1))
+Write-Host ("  build\BattScope.exe     : {0} bytes ({1} KB)" -f $appItem.Length, [math]::Round($appItem.Length / 1024.0, 1))
 
 Write-Host "[7/7] Checking DLL imports (offline & zero non-system dependencies)..."
-foreach ($bin in @("build\octans-cli.exe", "build\Octans.exe")) {
+foreach ($bin in @("build\battscope-cli.exe", "build\BattScope.exe")) {
     Write-Host "  $bin imports:"
     $imports = & llvm-objdump -p $bin | Select-String "DLL Name:"
     $imports | ForEach-Object { Write-Host ("    " + $_.Line.Trim()) }

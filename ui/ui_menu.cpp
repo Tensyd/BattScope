@@ -5,30 +5,30 @@
 #include "ui_panel.h"
 #include <stdio.h>
 
-namespace octans_ui {
+namespace battscope_ui {
 
 static constexpr UINT_PTR TIMER_MENU_ANIM = 1;
 
 static constexpr int kKindChoiceCount = 7;
-static constexpr octans_device_kind_t kKindChoices[kKindChoiceCount] = {
-    OCTANS_DEV_MOUSE,
-    OCTANS_DEV_KEYBOARD,
-    OCTANS_DEV_HEADSET,
-    OCTANS_DEV_EARBUDS,
-    OCTANS_DEV_GAMEPAD,
-    OCTANS_DEV_STYLUS,
-    OCTANS_DEV_SPEAKER
+static constexpr battscope_device_kind_t kKindChoices[kKindChoiceCount] = {
+    BATTSCOPE_DEV_MOUSE,
+    BATTSCOPE_DEV_KEYBOARD,
+    BATTSCOPE_DEV_HEADSET,
+    BATTSCOPE_DEV_EARBUDS,
+    BATTSCOPE_DEV_GAMEPAD,
+    BATTSCOPE_DEV_STYLUS,
+    BATTSCOPE_DEV_SPEAKER
 };
 
-static const wchar_t *DescribeKindLabel(octans_device_kind_t k) {
+static const wchar_t *DescribeKindLabel(battscope_device_kind_t k) {
     switch (k) {
-        case OCTANS_DEV_MOUSE:    return L"\u9f20\u6807";
-        case OCTANS_DEV_KEYBOARD: return L"\u952e\u76d8";
-        case OCTANS_DEV_HEADSET:  return L"\u5934\u6234\u8033\u673a";
-        case OCTANS_DEV_EARBUDS:  return L"\u5165\u8033\u8033\u673a";
-        case OCTANS_DEV_GAMEPAD:  return L"\u6e38\u620f\u624b\u67c4";
-        case OCTANS_DEV_STYLUS:   return L"\u89e6\u63a7\u7b14";
-        case OCTANS_DEV_SPEAKER:  return L"\u97f3\u7bb1";
+        case BATTSCOPE_DEV_MOUSE:    return L"\u9f20\u6807";
+        case BATTSCOPE_DEV_KEYBOARD: return L"\u952e\u76d8";
+        case BATTSCOPE_DEV_HEADSET:  return L"\u5934\u6234\u8033\u673a";
+        case BATTSCOPE_DEV_EARBUDS:  return L"\u5165\u8033\u8033\u673a";
+        case BATTSCOPE_DEV_GAMEPAD:  return L"\u6e38\u620f\u624b\u67c4";
+        case BATTSCOPE_DEV_STYLUS:   return L"\u89e6\u63a7\u7b14";
+        case BATTSCOPE_DEV_SPEAKER:  return L"\u97f3\u7bb1";
         default:                  return L"\u81ea\u52a8";
     }
 }
@@ -49,7 +49,7 @@ enum HitZone : int {
     HIT_KIND_5,
     HIT_KIND_6,
     HIT_STYLE_RESET,
-    HIT_SEG_OCTANS,
+    HIT_SEG_BATTSCOPE,
     HIT_SEG_NEBULA,
     HIT_SEG_PULSAR,
     HIT_SCALE_RESET,
@@ -105,7 +105,7 @@ struct MenuState {
     bool anim_active = false;
     LARGE_INTEGER qpc_freq = {};
     LARGE_INTEGER qpc_last = {};
-    float seg_pos = 0.0f;         /* 0.0 = Octans, 1.0 = Nebula, 2.0 = Pulsar */
+    float seg_pos = 0.0f;         /* 0.0 = BattScope, 1.0 = Nebula, 2.0 = Pulsar */
     float seg_target = 0.0f;
     float auto_pos = 0.0f;        /* 0.0 = Off, 1.0 = On */
     float auto_target = 0.0f;
@@ -211,7 +211,7 @@ static void BeginInlineRename(MenuState &m) {
         static_cast<size_t>(m.device_index) >= st.device_count) {
         return;
     }
-    const octans_device_view_t &dev = st.devices[m.device_index];
+    const battscope_device_view_t &dev = st.devices[m.device_index];
     const wchar_t *cur_name = dev.name[0] ? dev.name : L"";
     float scale = static_cast<float>(m.dpi) / 96.0f;
     auto sc = [scale](float dp) { return static_cast<int>(roundf(dp * scale)); };
@@ -419,7 +419,7 @@ static void LayoutMenu(MenuState &m) {
         m.has_app_footer        = true;
         m.has_demo              = (st.demo_hooks.on_action != nullptr);
     } else {
-        /* MENU_MODE_TRAY on unpinned Octans logo: app-level actions only (no rename/style/size) */
+        /* MENU_MODE_TRAY on unpinned BattScope logo: app-level actions only (no rename/style/size) */
         m.has_scan_devices      = (st.demo_hooks.on_action == nullptr);
         m.has_rename            = false;
         m.has_alert             = false;
@@ -525,7 +525,7 @@ static void LayoutMenu(MenuState &m) {
             m.div_style_y = 0.0f;
         }
 
-        /* Display Style Section Header + 3-Way Cosmic Segmented Control (Octans | Nebula | Pulsar) */
+        /* Display Style Section Header + 3-Way Cosmic Segmented Control (BattScope | Nebula | Pulsar) */
         m.style_label_y = y;
         m.rc_style_reset = m.style_size_per_device
             ? MakeRect(w - 64.0f, y, w - 8.0f, y + 18.0f)
@@ -672,7 +672,7 @@ static bool EnsureMenuResources(MenuState &m) {
             return false;
         }
         auto mk = [&](ComPtr<IDWriteTextFormat> &out, DWRITE_FONT_WEIGHT wt, float sz, DWRITE_TEXT_ALIGNMENT al) {
-            CreateOctansTextFormat(m.dwrite.Get(), wt, sz, al, DWRITE_FONT_STRETCH_NORMAL, true, out);
+            CreateBattScopeTextFormat(m.dwrite.Get(), wt, sz, al, DWRITE_FONT_STRETCH_NORMAL, true, out);
         };
         mk(m.fmt_item,     DWRITE_FONT_WEIGHT_REGULAR,   12.5f, DWRITE_TEXT_ALIGNMENT_LEADING);
         mk(m.fmt_dev_name, DWRITE_FONT_WEIGHT_SEMI_BOLD, 12.5f, DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -799,7 +799,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
 
             /* 2. Device Name Header + inline editable Rename box & Confirm button */
             if (m.has_rename && m.device_index >= 0 && static_cast<size_t>(m.device_index) < st.device_count) {
-                const octans_device_view_t &dev = st.devices[m.device_index];
+                const battscope_device_view_t &dev = st.devices[m.device_index];
                 b->SetColor(pal.text_secondary);
                 rt->DrawText(L"\u8bbe\u5907\u540d\u79f0", 4, m.fmt_small.Get(),
                              MakeRect(14.0f, m.rename_label_y, m.logical_w - 14.0f, m.rename_label_y + 16.0f), b.Get());
@@ -848,7 +848,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
 
             /* 3-alert. Per-device Low Battery Warning switch + compact threshold stepper (- 10% +) */
             if (m.has_alert && m.device_index >= 0 && static_cast<size_t>(m.device_index) < st.device_count) {
-                const octans_device_view_t &dev = st.devices[m.device_index];
+                const battscope_device_view_t &dev = st.devices[m.device_index];
                 bool alert_en = IsDeviceAlertEnabled(st, dev.id);
                 int alert_thr = GetDeviceAlertThreshold(st, dev.id);
 
@@ -900,7 +900,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
 
             /* 3a. Inline Device Icon Picker (7 crisp glyphs + Reset to Auto) */
             if (m.has_kind_picker && m.device_index >= 0 && static_cast<size_t>(m.device_index) < st.device_count) {
-                const octans_device_view_t &dev = st.devices[m.device_index];
+                const battscope_device_view_t &dev = st.devices[m.device_index];
                 bool has_ov = HasDeviceKindOverride(st, dev.id);
                 if (m.div_kind_y > 0.0f) {
                     draw_div(m.div_kind_y);
@@ -1013,7 +1013,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                 b->SetColor(dk ? MakeColor(1, 1, 1, 0.12f) : MakeColor(0, 0, 0, 0.07f));
                 rt->DrawRoundedRectangle(MakeRoundedRect(pill_rc, 7.0f, 7.0f), b.Get(), 0.8f);
 
-                static const wchar_t *kStyleNames[3] = { L"Octans", L"Nebula", L"Pulsar" };
+                static const wchar_t *kStyleNames[3] = { L"BattScope", L"Nebula", L"Pulsar" };
                 for (int i = 0; i < 3; ++i) {
                     float dist = fabsf(sp - static_cast<float>(i));
                     float active_w = ClampF(1.0f - dist, 0.0f, 1.0f);
@@ -1134,7 +1134,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
 
                 draw_div(m.div4_y);
 
-                /* 8. About Octans (version, author, manual update check) */
+                /* 8. About BattScope (version, author, manual update check) */
                 draw_row_bg(m.rc_about, HIT_ABOUT);
                 {
                     float icx = m.rc_about.left + 16.0f;
@@ -1145,7 +1145,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                     rt->DrawLine(MakePt(icx, icy - 0.3f), MakePt(icx, icy + 2.9f), b.Get(), 1.35f, m.round_stroke.Get());
                 }
                 b->SetColor(pal.text_primary);
-                rt->DrawText(L"\u5173\u4e8e Octans", 9, m.fmt_item.Get(),
+                rt->DrawText(L"\u5173\u4e8e BattScope", 9, m.fmt_item.Get(),
                              MakeRect(m.rc_about.left + 32.0f, m.rc_about.top, m.rc_about.right - 56.0f, m.rc_about.bottom), b.Get());
                 if (st.auto_check_updates && st.update_available) {
                     b->SetColor(accent);
@@ -1153,10 +1153,10 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                                  MakeRect(m.rc_about.right - 56.0f, m.rc_about.top, m.rc_about.right - 10.0f, m.rc_about.bottom), b.Get());
                 }
 
-                /* 9. Quit Octans */
+                /* 9. Quit BattScope */
                 draw_row_bg(m.rc_quit, HIT_QUIT, true);
                 b->SetColor(m.hover_zone == HIT_QUIT ? red_col : pal.text_primary);
-                rt->DrawText(L"\u9000\u51fa Octans", 9, m.fmt_item.Get(),
+                rt->DrawText(L"\u9000\u51fa BattScope", 9, m.fmt_item.Get(),
                              MakeRect(m.rc_quit.left + 10.0f, m.rc_quit.top, m.rc_quit.right - 8.0f, m.rc_quit.bottom), b.Get());
             }
         }
@@ -1257,7 +1257,7 @@ static int HitTestMenu(const MenuState &m, float dx, float dy) {
             if (HasDeviceStyleOverride(st, did) && PtInR(m.rc_style_reset, dx, dy)) return HIT_STYLE_RESET;
             if (HasDeviceScaleOverride(st, did) && PtInR(m.rc_scale_reset, dx, dy)) return HIT_SCALE_RESET;
         }
-        if (PtInR(m.rc_seg[0], dx, dy)) return HIT_SEG_OCTANS;
+        if (PtInR(m.rc_seg[0], dx, dy)) return HIT_SEG_BATTSCOPE;
         if (PtInR(m.rc_seg[1], dx, dy)) return HIT_SEG_NEBULA;
         if (PtInR(m.rc_seg[2], dx, dy)) return HIT_SEG_PULSAR;
         if (PtInR(m.rc_slider_hit, dx, dy)) return HIT_SLIDER;
@@ -1504,7 +1504,7 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                     case HIT_KIND_RESET: {
                         const UiState &st = GetState();
                         if (m->device_index >= 0 && static_cast<size_t>(m->device_index) < st.device_count) {
-                            ActionSetDeviceKind(st.devices[m->device_index].id, OCTANS_DEV_UNKNOWN);
+                            ActionSetDeviceKind(st.devices[m->device_index].id, BATTSCOPE_DEV_UNKNOWN);
                             RepaintMenu(*m);
                         }
                         break;
@@ -1546,10 +1546,10 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                         m->pending_post_action = 4;
                         DismissMenu(*m, false);
                         break;
-                    case HIT_SEG_OCTANS:
+                    case HIT_SEG_BATTSCOPE:
                     case HIT_SEG_NEBULA:
                     case HIT_SEG_PULSAR: {
-                        int si = (hz == HIT_SEG_OCTANS) ? 0 : ((hz == HIT_SEG_NEBULA) ? 1 : 2);
+                        int si = (hz == HIT_SEG_BATTSCOPE) ? 0 : ((hz == HIT_SEG_NEBULA) ? 1 : 2);
                         const UiState &st = GetState();
                         if (m->style_size_per_device && m->device_index >= 0 && static_cast<size_t>(m->device_index) < st.device_count) {
                             ActionSetDeviceStyle(st.devices[m->device_index].id, si);
@@ -1680,7 +1680,7 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 }
 
 void ShowApplePopoverMenu(HWND owner, int screen_x, int screen_y, int device_index, MenuMode mode) {
-    static const wchar_t *kMenuClass = L"OctansAppleMenuWnd";
+    static const wchar_t *kMenuClass = L"BattScopeAppleMenuWnd";
     static bool registered = false;
     HINSTANCE hinst = GetModuleHandleW(nullptr);
     if (!registered) {
@@ -1738,7 +1738,7 @@ void ShowApplePopoverMenu(HWND owner, int screen_x, int screen_y, int device_ind
     HWND hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         kMenuClass,
-        L"OctansMenu",
+        L"BattScopeMenu",
         WS_POPUP | WS_CLIPCHILDREN,
         x, y, px_w, px_h,
         owner,
@@ -1827,4 +1827,4 @@ void ShowApplePopoverMenu(HWND owner, int screen_x, int screen_y, int device_ind
     }
 }
 
-} /* namespace octans_ui */
+} /* namespace battscope_ui */

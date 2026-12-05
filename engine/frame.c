@@ -29,13 +29,13 @@ static int interp_knots(uint16_t mv, const mv_knot_t *knots, size_t n) {
         if (mv >= lo_mv) {
             uint32_t num = (uint32_t)(mv - lo_mv) * (uint32_t)(knots[i].pct - knots[i + 1].pct);
             uint32_t den = (uint32_t)(hi_mv - lo_mv);
-            return (int)knots[i + 1].pct + octans_round_div(num, den);
+            return (int)knots[i + 1].pct + battscope_round_div(num, den);
         }
     }
     return knots[n - 1].pct;
 }
 
-uint8_t octans_crc_xor(const uint8_t *data, size_t start, size_t end) {
+uint8_t battscope_crc_xor(const uint8_t *data, size_t start, size_t end) {
     if (!data || start > end) return 0;
     uint8_t x = 0;
     for (size_t i = start; i <= end; ++i) {
@@ -44,7 +44,7 @@ uint8_t octans_crc_xor(const uint8_t *data, size_t start, size_t end) {
     return x;
 }
 
-uint8_t octans_crc_compx(const uint8_t *frame16) {
+uint8_t battscope_crc_compx(const uint8_t *frame16) {
     if (!frame16) return 0;
     uint32_t s = 0;
     for (size_t i = 0; i < 16; ++i) {
@@ -53,7 +53,7 @@ uint8_t octans_crc_compx(const uint8_t *frame16) {
     return (uint8_t)((0x55u - (s & 0xFFu)) & 0xFFu);
 }
 
-uint8_t octans_crc_sum_range(const uint8_t *data, size_t start, size_t end) {
+uint8_t battscope_crc_sum_range(const uint8_t *data, size_t start, size_t end) {
     if (!data || start > end) return 0;
     uint32_t s = 0;
     for (size_t i = start; i <= end; ++i) {
@@ -62,7 +62,7 @@ uint8_t octans_crc_sum_range(const uint8_t *data, size_t start, size_t end) {
     return (uint8_t)(s & 0xFFu);
 }
 
-uint16_t octans_crc16_ccitt_false(const uint8_t *data, size_t len) {
+uint16_t battscope_crc16_ccitt_false(const uint8_t *data, size_t len) {
     if (!data) return 0;
     uint16_t crc = 0xFFFFu;
     for (size_t i = 0; i < len; ++i) {
@@ -78,7 +78,7 @@ uint16_t octans_crc16_ccitt_false(const uint8_t *data, size_t len) {
     return crc;
 }
 
-int octans_mv_to_percent(uint16_t mv, octans_curve_id_t curve) {
+int battscope_mv_to_percent(uint16_t mv, battscope_curve_id_t curve) {
     switch (curve) {
     case CURVE_SOLAAR_13PT:
         return interp_knots(mv, g_curve_solaar, sizeof(g_curve_solaar) / sizeof(g_curve_solaar[0]));
@@ -91,23 +91,23 @@ int octans_mv_to_percent(uint16_t mv, octans_curve_id_t curve) {
     }
 }
 
-int octans_clamp_percent(int val) {
+int battscope_clamp_percent(int val) {
     if (val < 0) return 0;
     if (val > 100) return 100;
     return val;
 }
 
-int octans_round_div(uint32_t num, uint32_t den) {
+int battscope_round_div(uint32_t num, uint32_t den) {
     if (den == 0) return 0;
     return (int)((num + den / 2u) / den);
 }
 
-void octans_reading_init(octans_proto_reading_t *r) {
+void battscope_reading_init(battscope_proto_reading_t *r) {
     if (!r) return;
     memset(r, 0, sizeof(*r));
     r->battery_percent = -1;
     r->signal_percent = -1;
-    r->power_state = OCTANS_PWR_UNKNOWN;
-    r->kind = OCTANS_DEV_UNKNOWN;
-    r->conn = OCTANS_CONN_UNKNOWN;
+    r->power_state = BATTSCOPE_PWR_UNKNOWN;
+    r->kind = BATTSCOPE_DEV_UNKNOWN;
+    r->conn = BATTSCOPE_CONN_UNKNOWN;
 }

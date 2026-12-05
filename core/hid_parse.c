@@ -45,7 +45,7 @@ static int payload_all_zero(const uint8_t *buf, size_t len) {
     return 1;
 }
 
-int octans_hid_read_std_battery(octans_hid_dev_t *dev,
+int battscope_hid_read_std_battery(battscope_hid_dev_t *dev,
                                 int *out_percent,
                                 int *out_signal,
                                 uint16_t *out_usage_page,
@@ -79,7 +79,7 @@ int octans_hid_read_std_battery(octans_hid_dev_t *dev,
             uint8_t report[512];
             size_t rlen = dev->feature_len;
             if (rlen > sizeof(report)) rlen = sizeof(report);
-            if (octans_hid_get_feature(dev, c->ReportID, report, rlen) < 0) continue;
+            if (battscope_hid_get_feature(dev, c->ReportID, report, rlen) < 0) continue;
 
             ULONG val = 0;
             NTSTATUS st = HidP_GetUsageValue(
@@ -111,7 +111,7 @@ int octans_hid_read_std_battery(octans_hid_dev_t *dev,
     return found_battery ? 0 : -1;
 }
 
-void octans_hid_dump_caps(octans_hid_dev_t *dev, FILE *out) {
+void battscope_hid_dump_caps(battscope_hid_dev_t *dev, FILE *out) {
     if (!dev || !dev->preparsed || !out) return;
 
     static const struct {
@@ -174,7 +174,7 @@ void octans_hid_dump_caps(octans_hid_dev_t *dev, FILE *out) {
     }
 }
 
-size_t octans_hid_collect_feature_rids(octans_hid_dev_t *dev, uint8_t *out_rids, size_t max_rids) {
+size_t battscope_hid_collect_feature_rids(battscope_hid_dev_t *dev, uint8_t *out_rids, size_t max_rids) {
     if (!out_rids || max_rids == 0) return 0;
     size_t count = 0;
     out_rids[count++] = 0x00u;
@@ -217,7 +217,7 @@ size_t octans_hid_collect_feature_rids(octans_hid_dev_t *dev, uint8_t *out_rids,
     return count;
 }
 
-size_t octans_hid_collect_output_rids(octans_hid_dev_t *dev, uint8_t *out_rids, size_t max_rids) {
+size_t battscope_hid_collect_output_rids(battscope_hid_dev_t *dev, uint8_t *out_rids, size_t max_rids) {
     if (!out_rids || max_rids == 0) return 0;
     size_t count = 0;
     if (dev && dev->preparsed) {
