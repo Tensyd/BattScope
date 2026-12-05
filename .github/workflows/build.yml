@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM-MinGW
+        shell: pwsh
+        run: |
+          # The project builds with clang from LLVM-MinGW (see build.ps1).
+          $version = '20261117'
+          $url = "https://github.com/mstorsjo/llvm-mingw/releases/download/$version/llvm-mingw-$version-ucrt-x86_64.zip"
+          $zip = Join-Path $env:RUNNER_TEMP 'llvm-mingw.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          $root = Get-ChildItem $env:RUNNER_TEMP -Directory -Filter 'llvm-mingw-*' | Select-Object -First 1
+          if (-not $root) { throw 'LLVM-MinGW archive did not unpack as expected' }
+          $bin = Join-Path $root.FullName 'bin'
+          if (-not (Test-Path (Join-Path $bin 'clang.exe'))) { throw 'clang.exe missing from the toolchain' }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Build (runs unit tests as part of the script)
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: BattScope
+          path: build/BattScope.exe
+          if-no-files-found: error
+
+      - name: Upload CLI
+        uses: actions/upload-artifact@v4
+        with:
+          name: battscope-cli
+          path: build/battscope-cli.exe
+          if-no-files-found: error
